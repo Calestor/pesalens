@@ -1,0 +1,3477 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PesaLens synthetic demo",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo": {
+      "get": {
+        "summary": "Metadata",
+        "operationId": "metadata_api_demo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations": {
+      "get": {
+        "summary": "Integration Readiness",
+        "operationId": "integration_readiness_api_integrations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace": {
+      "get": {
+        "summary": "Workspace",
+        "operationId": "workspace_api_workspace_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "summary": "Dashboard",
+        "operationId": "dashboard_api_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "summary": "Cases",
+        "operationId": "cases_api_cases_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "default": "",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{receipt}": {
+      "get": {
+        "summary": "Case",
+        "operationId": "case_api_cases__receipt__get",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{receipt}/escalation": {
+      "post": {
+        "summary": "Escalation",
+        "operationId": "escalation_api_cases__receipt__escalation_post",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/bank-update": {
+      "post": {
+        "summary": "Bank Update",
+        "operationId": "bank_update_api_demo_bank_update_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "summary": "Reset",
+        "operationId": "reset_api_demo_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/contracts": {
+      "get": {
+        "summary": "Contracts",
+        "operationId": "contracts_api_demo_contracts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/exceptions.csv": {
+      "get": {
+        "summary": "Report",
+        "operationId": "report_api_reports_exceptions_csv_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capabilities": {
+      "get": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Inspect implemented and unavailable integration features",
+        "operationId": "get_capabilities_v1_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/payments/search": {
+      "post": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Search only the authenticated client's account scope",
+        "operationId": "search_v1_payments_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/cases/{receipt}": {
+      "get": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Retrieve a scoped case and its stored evidence",
+        "operationId": "get_case_v1_cases__receipt__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/{receipt}/evidence": {
+      "get": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Retrieve scoped provider and bank evidence",
+        "operationId": "get_evidence_v1_payments__receipt__evidence_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentEvidenceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/{receipt}/bank-evidence": {
+      "get": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Retrieve stored bank evidence, not a live query",
+        "operationId": "get_bank_evidence_v1_payments__receipt__bank_evidence_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankEvidenceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{receipt}/escalations": {
+      "post": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Create an idempotent review-only draft",
+        "operationId": "escalation_v1_cases__receipt__escalations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscalationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Create an idempotent, stored exceptions snapshot",
+        "operationId": "report_v1_reports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reports/{report_id}": {
+      "get": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Retrieve a stored report owned by this client",
+        "operationId": "get_report_v1_reports__report_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9-]{36}$",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ingestion/c2b-confirmations": {
+      "post": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Ingest a synthetic Daraja-shaped confirmation through an authorized adapter",
+        "description": "Not a registered Safaricom callback. Demo identifiers only. Identical source ID and payload replay is a duplicate; conflicting payloads return 409.",
+        "operationId": "ingest_c2b_v1_ingestion_c2b_confirmations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C2BConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ingestion/bank-postings": {
+      "post": {
+        "tags": [
+          "Synthetic integration API v1"
+        ],
+        "summary": "Ingest our fictional bank adapter contract, not a universal bank API",
+        "operationId": "ingest_bank_v1_ingestion_bank_postings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankPosting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer credential."
+          },
+          "403": {
+            "description": "Permission, account scope or report ownership denied."
+          },
+          "404": {
+            "description": "Requested synthetic record not found."
+          },
+          "409": {
+            "description": "Conflicting source payload, idempotency key or case state."
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB."
+          },
+          "503": {
+            "description": "Local integration credentials are not configured."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/status": {
+      "get": {
+        "tags": [
+          "Synthetic investigation chat"
+        ],
+        "summary": "Chat Status",
+        "operationId": "chat_status_api_chat_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat/history": {
+      "get": {
+        "tags": [
+          "Synthetic investigation chat"
+        ],
+        "summary": "Browser Chat History",
+        "operationId": "browser_chat_history_api_chat_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/history": {
+      "get": {
+        "tags": [
+          "Synthetic investigation chat"
+        ],
+        "summary": "Integration Chat History",
+        "operationId": "integration_chat_history_v1_chat_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/messages": {
+      "post": {
+        "tags": [
+          "Synthetic investigation chat"
+        ],
+        "summary": "Browser Chat",
+        "operationId": "browser_chat_api_chat_messages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/messages": {
+      "post": {
+        "tags": [
+          "Synthetic investigation chat"
+        ],
+        "summary": "Integration Chat",
+        "operationId": "integration_chat_v1_chat_messages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/cases/{receipt}/workflow": {
+      "get": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Get Workflow",
+        "operationId": "get_workflow_v1_cases__receipt__workflow_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Update Workflow",
+        "operationId": "update_workflow_v1_cases__receipt__workflow_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{receipt}/notes": {
+      "post": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Add Note",
+        "operationId": "add_note_v1_cases__receipt__notes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/case-management/{receipt}": {
+      "get": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Browser Get",
+        "operationId": "browser_get_api_case_management__receipt__get",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Browser Update",
+        "operationId": "browser_update_api_case_management__receipt__post",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/case-management/{receipt}/notes": {
+      "post": {
+        "tags": [
+          "Synthetic case management"
+        ],
+        "summary": "Browser Note",
+        "operationId": "browser_note_api_case_management__receipt__notes_post",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DEMO[A-Z0-9]{7}$",
+              "title": "Receipt"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "List Imports",
+        "operationId": "list_imports_v1_imports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/imports": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "List Imports",
+        "operationId": "list_imports_api_imports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/imports/templates/{source}.csv": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Template",
+        "operationId": "template_v1_imports_templates__source__csv_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "c2b",
+                "bank"
+              ],
+              "type": "string",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/templates/{source}.csv": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Template",
+        "operationId": "template_api_imports_templates__source__csv_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "c2b",
+                "bank"
+              ],
+              "type": "string",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/preview": {
+      "post": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Preview Import",
+        "operationId": "preview_import_v1_imports_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/preview": {
+      "post": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Preview Import",
+        "operationId": "preview_import_api_imports_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/{batch_id}": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Get Import",
+        "operationId": "get_import_v1_imports__batch_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{batch_id}": {
+      "get": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Get Import",
+        "operationId": "get_import_api_imports__batch_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/{batch_id}/commit": {
+      "post": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Commit Import",
+        "operationId": "commit_import_v1_imports__batch_id__commit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{batch_id}/commit": {
+      "post": {
+        "tags": [
+          "Synthetic CSV imports"
+        ],
+        "summary": "Commit Import",
+        "operationId": "commit_import_api_imports__batch_id__commit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,120}$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BankEvidenceResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "source_notice": {
+            "type": "string",
+            "title": "Source Notice"
+          },
+          "postings": {
+            "items": {
+              "$ref": "#/components/schemas/PostingResponse"
+            },
+            "type": "array",
+            "title": "Postings"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResponse"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "receipt",
+          "source_notice",
+          "postings",
+          "evidence"
+        ],
+        "title": "BankEvidenceResponse"
+      },
+      "BankPosting": {
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "pattern": "^DEMO-POST-\\d{3}$",
+            "title": "Entry Id"
+          },
+          "external_reference": {
+            "type": "string",
+            "pattern": "^DEMO[A-Z0-9]{7}$",
+            "title": "External Reference"
+          },
+          "account_reference": {
+            "type": "string",
+            "pattern": "^DEMO-\\d{3}$",
+            "title": "Account Reference"
+          },
+          "amount": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "const": "KES",
+            "title": "Currency"
+          },
+          "direction": {
+            "type": "string",
+            "const": "credit",
+            "title": "Direction"
+          },
+          "status": {
+            "type": "string",
+            "const": "posted",
+            "title": "Status"
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Posted At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "entry_id",
+          "external_reference",
+          "account_reference",
+          "amount",
+          "currency",
+          "direction",
+          "status",
+          "posted_at"
+        ],
+        "title": "BankPosting"
+      },
+      "C2BConfirmation": {
+        "properties": {
+          "TransactionType": {
+            "type": "string",
+            "const": "Pay Bill",
+            "title": "Transactiontype"
+          },
+          "TransID": {
+            "type": "string",
+            "pattern": "^DEMO[A-Z0-9]{7}$",
+            "title": "Transid"
+          },
+          "TransTime": {
+            "type": "string",
+            "maxLength": 14,
+            "minLength": 14,
+            "title": "Transtime"
+          },
+          "TransAmount": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Transamount"
+          },
+          "BusinessShortCode": {
+            "type": "string",
+            "const": "600000",
+            "title": "Businessshortcode"
+          },
+          "BillRefNumber": {
+            "type": "string",
+            "pattern": "^DEMO-\\d{3}$",
+            "title": "Billrefnumber"
+          },
+          "MSISDN": {
+            "type": "string",
+            "pattern": "^254000000\\d{3}$",
+            "title": "Msisdn"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "TransactionType",
+          "TransID",
+          "TransTime",
+          "TransAmount",
+          "BusinessShortCode",
+          "BillRefNumber",
+          "MSISDN"
+        ],
+        "title": "C2BConfirmation"
+      },
+      "CaseNote": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "actor",
+          "note",
+          "at"
+        ],
+        "title": "CaseNote"
+      },
+      "CaseNoteRequest": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "note"
+        ],
+        "title": "CaseNoteRequest"
+      },
+      "CaseResponse": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "account_reference": {
+            "type": "string",
+            "title": "Account Reference"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "occurred_at": {
+            "type": "string",
+            "title": "Occurred At"
+          },
+          "evidence_id": {
+            "type": "integer",
+            "title": "Evidence Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/FindingResponse"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "source_notice": {
+            "type": "string",
+            "title": "Source Notice"
+          },
+          "postings": {
+            "items": {
+              "$ref": "#/components/schemas/PostingResponse"
+            },
+            "type": "array",
+            "title": "Postings"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResponse"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryResponse"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "account_reference",
+          "amount",
+          "currency",
+          "occurred_at",
+          "evidence_id",
+          "rule_version",
+          "finding",
+          "mode",
+          "source_notice",
+          "postings",
+          "evidence",
+          "history"
+        ],
+        "title": "CaseResponse"
+      },
+      "ChatFinding": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "title",
+          "explanation",
+          "rule_version"
+        ],
+        "title": "ChatFinding"
+      },
+      "ChatHistory": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/SavedConversation"
+            },
+            "type": "array",
+            "title": "Conversations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "conversations"
+        ],
+        "title": "ChatHistory"
+      },
+      "ChatRequest": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "request_id",
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatResponse": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode",
+            "default": "synthetic-demo"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ChatFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ToolTrace"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "model_calls": {
+            "type": "integer",
+            "title": "Model Calls"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "request_id",
+          "run_id",
+          "reply",
+          "provider",
+          "model",
+          "citations",
+          "findings",
+          "tools",
+          "model_calls",
+          "usage"
+        ],
+        "title": "ChatResponse"
+      },
+      "ChatUsage": {
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "title": "Completion Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt_tokens",
+          "completion_tokens"
+        ],
+        "title": "ChatUsage"
+      },
+      "Citation": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "receipt",
+          "sha256",
+          "source",
+          "received_at"
+        ],
+        "title": "Citation"
+      },
+      "CommitRequest": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id"
+        ],
+        "title": "CommitRequest"
+      },
+      "EscalationResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "draft": {
+            "type": "string",
+            "title": "Draft"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Evidence Ids"
+          },
+          "sent": {
+            "type": "boolean",
+            "const": false,
+            "title": "Sent"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "case_finding_code": {
+            "type": "string",
+            "title": "Case Finding Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "draft",
+          "evidence_ids",
+          "sent",
+          "created_at",
+          "run_id",
+          "rule_version",
+          "case_finding_code"
+        ],
+        "title": "EscalationResponse"
+      },
+      "EvidenceCitation": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "recorded_at": {
+            "type": "string",
+            "title": "Recorded At"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sha256",
+          "source",
+          "recorded_at",
+          "received_at"
+        ],
+        "title": "EvidenceCitation"
+      },
+      "EvidenceResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "recorded_at": {
+            "type": "string",
+            "title": "Recorded At"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          },
+          "event_key": {
+            "type": "string",
+            "title": "Event Key"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sha256",
+          "source",
+          "recorded_at",
+          "received_at",
+          "event_key",
+          "payload"
+        ],
+        "title": "EvidenceResponse"
+      },
+      "FindingResponse": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "pending",
+              "exception",
+              "ambiguous"
+            ],
+            "title": "State"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "next_step": {
+            "type": "string",
+            "title": "Next Step"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "code",
+          "title",
+          "explanation",
+          "next_step"
+        ],
+        "title": "FindingResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "receipt",
+          "kind",
+          "description",
+          "at"
+        ],
+        "title": "HistoryResponse"
+      },
+      "ImportBatch": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode",
+            "default": "synthetic-demo"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "c2b",
+              "bank"
+            ],
+            "title": "Source"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "invalid",
+              "committed"
+            ],
+            "title": "State"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "committed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed At"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "source",
+          "file_name",
+          "sha256",
+          "state",
+          "total_rows",
+          "created",
+          "duplicates",
+          "created_at",
+          "committed_at",
+          "rows"
+        ],
+        "title": "ImportBatch"
+      },
+      "ImportRow": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "account": {
+            "type": "string",
+            "title": "Account"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "duplicate",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "reference",
+          "account",
+          "amount",
+          "status",
+          "errors"
+        ],
+        "title": "ImportRow"
+      },
+      "IngestionResult": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode",
+            "default": "synthetic-demo"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "title": "Duplicate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "created",
+          "duplicate"
+        ],
+        "title": "IngestionResult"
+      },
+      "PaymentEvidenceResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "source_notice": {
+            "type": "string",
+            "title": "Source Notice"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResponse"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "receipt",
+          "source_notice",
+          "evidence"
+        ],
+        "title": "PaymentEvidenceResponse"
+      },
+      "PaymentResponse": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "account_reference": {
+            "type": "string",
+            "title": "Account Reference"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "occurred_at": {
+            "type": "string",
+            "title": "Occurred At"
+          },
+          "evidence_id": {
+            "type": "integer",
+            "title": "Evidence Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/FindingResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "account_reference",
+          "amount",
+          "currency",
+          "occurred_at",
+          "evidence_id",
+          "rule_version",
+          "finding"
+        ],
+        "title": "PaymentResponse"
+      },
+      "PostingResponse": {
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "title": "Entry Id"
+          },
+          "external_reference": {
+            "type": "string",
+            "title": "External Reference"
+          },
+          "account_reference": {
+            "type": "string",
+            "title": "Account Reference"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "posted_at": {
+            "type": "string",
+            "title": "Posted At"
+          },
+          "evidence_id": {
+            "type": "integer",
+            "title": "Evidence Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry_id",
+          "external_reference",
+          "account_reference",
+          "amount",
+          "currency",
+          "direction",
+          "status",
+          "posted_at",
+          "evidence_id"
+        ],
+        "title": "PostingResponse"
+      },
+      "PreviewRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "c2b",
+              "bank"
+            ],
+            "title": "Source"
+          },
+          "file_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "File Name"
+          },
+          "csv_text": {
+            "type": "string",
+            "maxLength": 32768,
+            "minLength": 1,
+            "title": "Csv Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "file_name",
+          "csv_text"
+        ],
+        "title": "PreviewRequest"
+      },
+      "ReportRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exceptions",
+            "title": "Kind",
+            "default": "exceptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReportRequest"
+      },
+      "ReportResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "kind": {
+            "type": "string",
+            "const": "exceptions",
+            "title": "Kind"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "scenario_as_of": {
+            "type": "string",
+            "title": "Scenario As Of"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "evidence_cutoff_received_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Cutoff Received At"
+          },
+          "source_notice": {
+            "type": "string",
+            "title": "Source Notice"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "kind",
+          "run_id",
+          "generated_at",
+          "scenario_as_of",
+          "rule_version",
+          "evidence_cutoff_received_at",
+          "source_notice",
+          "rows"
+        ],
+        "title": "ReportResponse"
+      },
+      "ReportRow": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "account_reference": {
+            "type": "string",
+            "title": "Account Reference"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "occurred_at": {
+            "type": "string",
+            "title": "Occurred At"
+          },
+          "evidence_id": {
+            "type": "integer",
+            "title": "Evidence Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/FindingResponse"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceCitation"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "related_accounts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related Accounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "account_reference",
+          "amount",
+          "currency",
+          "occurred_at",
+          "evidence_id",
+          "rule_version",
+          "finding",
+          "evidence",
+          "related_accounts"
+        ],
+        "title": "ReportRow"
+      },
+      "SavedConversation": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/SavedTurn"
+            },
+            "type": "array",
+            "title": "Turns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "turns"
+        ],
+        "title": "SavedConversation"
+      },
+      "SavedTurn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "SavedTurn"
+      },
+      "SearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "SearchRequest"
+      },
+      "SearchResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "source_notice": {
+            "type": "string",
+            "title": "Source Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "run_id",
+          "source_notice"
+        ],
+        "title": "SearchResponse"
+      },
+      "ToolTrace": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "ok"
+        ],
+        "title": "ToolTrace"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkflowResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic-demo",
+            "title": "Mode",
+            "default": "synthetic-demo"
+          },
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "waiting",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "DEMO-OPS-001",
+                  "DEMO-OPS-002",
+                  "DEMO-OPS-003"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "resolution_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Reason"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage"
+          },
+          "demo_assignees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Demo Assignees"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/CaseNote"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryResponse"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "run_id",
+          "status",
+          "assignee",
+          "resolution_reason",
+          "version",
+          "updated_at",
+          "can_manage",
+          "demo_assignees",
+          "notes",
+          "history"
+        ],
+        "title": "WorkflowResponse"
+      },
+      "WorkflowUpdate": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "waiting",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "DEMO-OPS-001",
+                  "DEMO-OPS-002",
+                  "DEMO-OPS-003"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "expected_version",
+          "status",
+          "assignee"
+        ],
+        "title": "WorkflowUpdate"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Owner-managed local demo client credential.",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "provider": "local",
+  "model": "",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "api_key_env": "PESALENS_MODEL_API_KEY",
+  "external_data_approved": false,
+  "usage_approved": false
+}

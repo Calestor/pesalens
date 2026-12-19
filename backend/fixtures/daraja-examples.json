@@ -1,0 +1,160 @@
+{
+  "notice": "REFERENCE EXAMPLES ONLY: synthetic, illustrative Daraja shapes, not verified production schemas. No requests are dispatched. Credential values are inert placeholders; identifiers and phone numbers are fictional and deliberately demo-restricted. Confirm the selected Daraja version, permissions, identifier types, callback fields and redacted bank samples before building a live connector. Bank middleware may transform these messages.",
+  "documentation": [
+    "https://developer.safaricom.co.ke/apis/BusinessToCustomer",
+    "https://developer.safaricom.co.ke/apis/TransactionStatus",
+    "https://developer.safaricom.co.ke/apis/AccountBalance"
+  ],
+  "examples": [
+    {
+      "name": "B2C payment request and asynchronous result",
+      "purpose": "Illustrates business-to-customer payout. Not enabled in PesaLens. An accepted request is not payment completion.",
+      "request": {
+        "OriginatorConversationID": "DEMO-B2C-001",
+        "InitiatorName": "demo_initiator",
+        "SecurityCredential": "DEMO_ONLY_NOT_A_CREDENTIAL",
+        "CommandID": "BusinessPayment",
+        "Amount": 5000,
+        "PartyA": "600000",
+        "PartyB": "254000000001",
+        "Remarks": "Synthetic example only",
+        "QueueTimeOutURL": "https://demo.invalid/b2c/timeout",
+        "ResultURL": "https://demo.invalid/b2c/result",
+        "Occasion": "PesaLens demo"
+      },
+      "acknowledgement": {
+        "ConversationID": "DEMO-CONVERSATION-B2C-001",
+        "OriginatorConversationID": "DEMO-B2C-001",
+        "ResponseCode": "0",
+        "ResponseDescription": "Accept the service request successfully."
+      },
+      "callback": {
+        "Result": {
+          "ResultType": 0,
+          "ResultCode": 0,
+          "ResultDesc": "The service request is processed successfully.",
+          "OriginatorConversationID": "DEMO-B2C-001",
+          "ConversationID": "DEMO-CONVERSATION-B2C-001",
+          "TransactionID": "DEMO0000101",
+          "ResultParameters": {
+            "ResultParameter": [
+              {"Key": "TransactionAmount", "Value": 5000},
+              {"Key": "TransactionReceipt", "Value": "DEMO0000101"},
+              {"Key": "TransactionCompletedDateTime", "Value": "23.11.2026 09:00:00"}
+            ]
+          },
+          "ReferenceData": {
+            "ReferenceItem": {"Key": "QueueTimeoutURL", "Value": "https://demo.invalid/b2c/timeout"}
+          }
+        }
+      }
+    },
+    {
+      "name": "STK Push payment request and customer cancellation",
+      "purpose": "Illustrates customer authorization, not a credit. The failure callback deliberately has no CallbackMetadata. Do not invent a receipt on failure.",
+      "request": {
+        "BusinessShortCode": "600000",
+        "Password": "DEMO_ONLY_NOT_A_PASSWORD",
+        "Timestamp": "20261123090000",
+        "TransactionType": "CustomerPayBillOnline",
+        "Amount": 5000,
+        "PartyA": "254000000001",
+        "PartyB": "600000",
+        "PhoneNumber": "254000000001",
+        "CallBackURL": "https://demo.invalid/stk/result",
+        "AccountReference": "DEMO-001",
+        "TransactionDesc": "Demo payment"
+      },
+      "acknowledgement": {
+        "MerchantRequestID": "DEMO-MERCHANT-001",
+        "CheckoutRequestID": "DEMO-CHECKOUT-001",
+        "ResponseCode": "0",
+        "ResponseDescription": "Success. Request accepted for processing",
+        "CustomerMessage": "Success. Request accepted for processing"
+      },
+      "callback": {
+        "Body": {
+          "stkCallback": {
+            "MerchantRequestID": "DEMO-MERCHANT-001",
+            "CheckoutRequestID": "DEMO-CHECKOUT-001",
+            "ResultCode": 1032,
+            "ResultDesc": "Request cancelled by user"
+          }
+        }
+      }
+    },
+    {
+      "name": "Transaction status query",
+      "purpose": "Correlate the immediate acknowledgement and later result. This illustrates an entitled known-transaction lookup, not unrestricted history search.",
+      "request": {
+        "Initiator": "demo_initiator",
+        "SecurityCredential": "DEMO_ONLY_NOT_A_CREDENTIAL",
+        "CommandID": "TransactionStatusQuery",
+        "TransactionID": "DEMO0000001",
+        "PartyA": "600000",
+        "IdentifierType": "4",
+        "ResultURL": "https://demo.invalid/status/result",
+        "QueueTimeOutURL": "https://demo.invalid/status/timeout",
+        "Remarks": "Synthetic status check",
+        "Occasion": "PesaLens demo"
+      },
+      "acknowledgement": {
+        "OriginatorConversationID": "DEMO-STATUS-001",
+        "ConversationID": "DEMO-CONVERSATION-STATUS-001",
+        "ResponseCode": "0",
+        "ResponseDescription": "Accept the service request successfully."
+      },
+      "callback": {
+        "Result": {
+          "ResultType": 0,
+          "ResultCode": 0,
+          "ResultDesc": "The service request is processed successfully.",
+          "OriginatorConversationID": "DEMO-STATUS-001",
+          "ConversationID": "DEMO-CONVERSATION-STATUS-001",
+          "TransactionID": "DEMO0000001",
+          "ResultParameters": {
+            "ResultParameter": [
+              {"Key": "ReceiptNo", "Value": "DEMO0000001"},
+              {"Key": "TransactionStatus", "Value": "Completed"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Account balance query",
+      "purpose": "An account snapshot, not evidence that a specific customer was credited. No balance parser or live query is implemented in this slice.",
+      "request": {
+        "Initiator": "demo_initiator",
+        "SecurityCredential": "DEMO_ONLY_NOT_A_CREDENTIAL",
+        "CommandID": "AccountBalance",
+        "PartyA": "600000",
+        "IdentifierType": "4",
+        "Remarks": "Synthetic balance check",
+        "QueueTimeOutURL": "https://demo.invalid/balance/timeout",
+        "ResultURL": "https://demo.invalid/balance/result"
+      },
+      "acknowledgement": {
+        "OriginatorConversationID": "DEMO-BALANCE-001",
+        "ConversationID": "DEMO-CONVERSATION-BALANCE-001",
+        "ResponseCode": "0",
+        "ResponseDescription": "Accept the service request successfully."
+      },
+      "callback": {
+        "Result": {
+          "ResultType": 0,
+          "ResultCode": 0,
+          "ResultDesc": "The service request is processed successfully.",
+          "OriginatorConversationID": "DEMO-BALANCE-001",
+          "ConversationID": "DEMO-CONVERSATION-BALANCE-001",
+          "TransactionID": "DEMO0000201",
+          "ResultParameters": {
+            "ResultParameter": [
+              {"Key": "AccountBalance", "Value": "Working Account|KES|107200.00|107200.00|0.00|0.00"}
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "notice": "Synthetic data only. Representative Daraja C2B shapes, not certified production contracts. Bank posting JSON is our fictional adapter contract, not a universal bank API. KES and Africa/Nairobi are explicit demo source settings. No fees or account mapping are inferred.",
+  "as_of": "2026-11-23T09:10:00+03:00",
+  "c2b_confirmations": [
+    {
+      "TransactionType": "Pay Bill",
+      "TransID": "DEMO0000001",
+      "TransTime": "20261123090000",
+      "TransAmount": "5000.00",
+      "BusinessShortCode": "600000",
+      "BillRefNumber": "DEMO-001",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "95000.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "254000000001",
+      "FirstName": "Demo",
+      "MiddleName": "",
+      "LastName": "Customer01"
+    },
+    {
+      "TransactionType": "Pay Bill",
+      "TransID": "DEMO0000002",
+      "TransTime": "20261123090100",
+      "TransAmount": "2500.00",
+      "BusinessShortCode": "600000",
+      "BillRefNumber": "DEMO-002",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "97500.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "254000000002",
+      "FirstName": "Demo",
+      "MiddleName": "",
+      "LastName": "Customer02"
+    },
+    {
+      "TransactionType": "Pay Bill",
+      "TransID": "DEMO0000003",
+      "TransTime": "20261123090200",
+      "TransAmount": "7000.00",
+      "BusinessShortCode": "600000",
+      "BillRefNumber": "DEMO-003",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "104500.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "254000000003",
+      "FirstName": "Demo",
+      "MiddleName": "",
+      "LastName": "Customer03"
+    },
+    {
+      "TransactionType": "Pay Bill",
+      "TransID": "DEMO0000004",
+      "TransTime": "20261123090300",
+      "TransAmount": "900.00",
+      "BusinessShortCode": "600000",
+      "BillRefNumber": "DEMO-004",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "105400.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "254000000004",
+      "FirstName": "Demo",
+      "MiddleName": "",
+      "LastName": "Customer04"
+    },
+    {
+      "TransactionType": "Pay Bill",
+      "TransID": "DEMO0000005",
+      "TransTime": "20261123090400",
+      "TransAmount": "1800.00",
+      "BusinessShortCode": "600000",
+      "BillRefNumber": "DEMO-005",
+      "InvoiceNumber": "",
+      "OrgAccountBalance": "107200.00",
+      "ThirdPartyTransID": "",
+      "MSISDN": "254000000005",
+      "FirstName": "Demo",
+      "MiddleName": "",
+      "LastName": "Customer05"
+    }
+  ],
+  "bank_postings": [
+    {
+      "entry_id": "DEMO-POST-002",
+      "external_reference": "DEMO0000002",
+      "account_reference": "DEMO-002",
+      "amount": "2500.00",
+      "currency": "KES",
+      "direction": "credit",
+      "status": "posted",
+      "posted_at": "2026-11-23T09:02:00+03:00"
+    },
+    {
+      "entry_id": "DEMO-POST-003",
+      "external_reference": "DEMO0000003",
+      "account_reference": "DEMO-003",
+      "amount": "6900.00",
+      "currency": "KES",
+      "direction": "credit",
+      "status": "posted",
+      "posted_at": "2026-11-23T09:03:00+03:00"
+    },
+    {
+      "entry_id": "DEMO-POST-004",
+      "external_reference": "DEMO0000004",
+      "account_reference": "DEMO-004",
+      "amount": "900.00",
+      "currency": "KES",
+      "direction": "credit",
+      "status": "posted",
+      "posted_at": "2026-11-23T09:04:00+03:00"
+    },
+    {
+      "entry_id": "DEMO-POST-014",
+      "external_reference": "DEMO0000004",
+      "account_reference": "DEMO-004",
+      "amount": "900.00",
+      "currency": "KES",
+      "direction": "credit",
+      "status": "posted",
+      "posted_at": "2026-11-23T09:05:00+03:00"
+    },
+    {
+      "entry_id": "DEMO-POST-005",
+      "external_reference": "DEMO0000005",
+      "account_reference": "DEMO-099",
+      "amount": "1800.00",
+      "currency": "KES",
+      "direction": "credit",
+      "status": "posted",
+      "posted_at": "2026-11-23T09:05:00+03:00"
+    }
+  ],
+  "delayed_bank_posting": {
+    "entry_id": "DEMO-POST-001",
+    "external_reference": "DEMO0000001",
+    "account_reference": "DEMO-001",
+    "amount": "5000.00",
+    "currency": "KES",
+    "direction": "credit",
+    "status": "posted",
+    "posted_at": "2026-11-23T09:06:00+03:00"
+  }
+}
