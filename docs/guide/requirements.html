@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Requirements and investment for a bank-controlled AI-MCP operations tool: proposed languages, product kit, bank infrastructure, AI runtime, resilience and upfront versus recurring costs.">
+  <title>Requirements &amp; Investment | Bank Reconciliation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the requirements</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Back to the bank reconciliation guide">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy"><strong>Bank Reconciliation</strong><small>Requirements and investment / proposed plan</small></span>
+    </a>
+    <a class="button button-secondary" href="./">Back to guide</a>
+  </header>
+
+  <main class="architecture-page" id="main-content" tabindex="-1">
+    <nav class="product-page-nav" aria-label="Product pages">
+      <strong>Product pages</strong>
+      <a class="button button-secondary" href="./">Concept</a>
+      <a class="button button-secondary" href="architecture.html">Product architecture</a>
+      <a class="button button-secondary" href="build.html">Build &amp; deployment</a>
+      <a class="button button-secondary" href="install.html">Install &amp; run</a>
+      <a class="button button-secondary" href="diagram.html">Technical diagram</a>
+      <a class="button button-primary" href="requirements.html" aria-current="page">Requirements &amp; investment</a>
+      <a class="button button-secondary" href="demo.html">Demo &amp; pilot</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/">PesaLens local sandbox</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#chat">Investigation chat</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#imports">Imports</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#dashboard">Operations dashboard</a>
+    </nav>
+    <section id="overview" aria-labelledby="requirements-title">
+      <p class="eyebrow">WHAT WE NEED, WHO PROVIDES IT AND WHEN</p>
+      <h1 id="requirements-title">Requirements &amp; investment</h1>
+      <p class="section-summary">A practical inventory for building, installing and operating the AI-MCP tool. Separate the software we deliver from bank infrastructure, external permissions, AI capacity and the people needed to support it.</p>
+      <aside class="callout callout-info"><strong>A planning inventory, not a purchase order</strong><p>A first local PesaLens demo uses Python/FastAPI, TypeScript/React and SQLite. PostgreSQL remains the later deployment target, requiring migration and validation; no PostgreSQL or Docker installation was performed. No bank environment, model, credentials or production integration has been configured. Production hardware sizes, prices, service levels and licence terms require measurements and agreement with a pilot bank.</p></aside>
+      <nav class="architecture-nav hero-actions" aria-label="Requirements topics">
+        <a class="button button-primary" href="#categories">Requirement categories</a>
+        <a class="button button-secondary" href="#stack">Languages and stack</a>
+        <a class="button button-secondary" href="#installation">Bank installation</a>
+        <a class="button button-secondary" href="#ai-runtime">AI and agent runtime</a>
+        <a class="button button-secondary" href="#resilience">Resilience</a>
+        <a class="button button-secondary" href="#investment">Upfront and ongoing costs</a>
+        <a class="button button-secondary" href="#first-step">What we need first</a>
+      </nav>
+      <p class="demo-disclaimer">On smaller screens, scroll tables sideways to read all columns. Table regions are keyboard-focusable.</p>
+    </section>
+
+    <section class="content-section" id="categories" aria-labelledby="categories-title">
+      <p class="eyebrow">FOUR RESPONSIBILITY GROUPS</p>
+      <h2 id="categories-title">Not everything is a tool we must buy</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>1. We build and ship</h3><p>Browser workspace, APIs, MCP tools, reconciliation and case services, supported adapters, workers, tests, documentation and versioned deployment packages.</p></article>
+        <article class="info-card"><h3>2. Bank supplies or authorizes</h3><p>Compute, approved storage, SSO, customer context, source interfaces, credentials, network routes, controls and infrastructure operations. We agree what already exists and what needs provision.</p></article>
+        <article class="info-card"><h3>3. External software and access</h3><p>Model/runtime, database and messaging dependencies, approved M-PESA entitlement and any selected commercial services. Integrate and review licences; do not assume every dependency is free or approved.</p></article>
+        <article class="info-card"><h3>4. People and operating effort</h3><p>Product engineering, bank domain specialists, integration owners, security reviewers, deployment support and ongoing operations. These are responsibilities and costs, not just software installations.</p></article>
+      </div>
+      <p class="prose">See the <a href="diagram.html">technical diagram</a> for colour-coded component ownership and hosting boundaries. External to our kit does not necessarily mean hosted outside the bank.</p>
+    </section>
+
+    <section class="content-section" id="stack" aria-labelledby="stack-title">
+      <p class="eyebrow">RECOMMENDED STARTING TECHNOLOGY</p>
+      <h2 id="stack-title">Python backend, TypeScript interface</h2>
+      <div class="table-wrap" role="region" aria-label="Recommended languages and technical stack" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Recommendation</th><th scope="col">Purpose and qualification</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Web application</th><td>TypeScript + React</td><td>Chat, case review, reports and administration. Bank staff use a browser, not a separate agent installation.</td></tr>
+            <tr><th scope="row">Backend, adapters and MCP</th><td>Python + FastAPI, validated schemas and type checking</td><td>One modular backend for APIs, AI orchestration and integration services, with background workers for durable work.</td></tr>
+            <tr><th scope="row">Evidence metadata and case records</th><td>PostgreSQL</td><td>Transactions, constraints, reference mappings, rule versions and case state. Represent money with exact decimals or agreed minor units, never floating-point approximations.</td></tr>
+            <tr><th scope="row">Original evidence</th><td>Encrypted file/object storage</td><td>Retain source files and responses with access controls, lineage, retention and recovery. Storage implementation depends on the bank environment.</td></tr>
+            <tr><th scope="row">Jobs and events</th><td>Durable processing infrastructure</td><td>Persist pending status checks, incoming events, retries and report jobs. Select the mechanism against delivery guarantees and the approved environment; process memory is not the system of record.</td></tr>
+            <tr><th scope="row">AI inference</th><td>Bank-approved model behind an adapter</td><td>Evaluate local inference or an explicitly approved endpoint. No model vendor, hardware size or model licence has been selected.</td></tr>
+            <tr><th scope="row">Packaging</th><td>Versioned container images and configuration</td><td>Repeatable installation, controlled migrations and upgrades. Kubernetes is not mandatory; agree a supported runtime first.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="callout callout-warning"><strong>A language does not make the product resilient</strong><p>Type checking and validation help, but reliability depends on persistent state, transaction boundaries, duplicate-safe actions, explicit errors, operational controls and tested recovery. The AI is not the accounting authority.</p></aside>
+    </section>
+
+    <section class="content-section" id="installation" aria-labelledby="installation-title">
+      <p class="eyebrow">PREREQUISITES FOR A BANK DEPLOYMENT</p>
+      <h2 id="installation-title">What must be available to install it?</h2>
+      <div class="table-wrap" role="region" aria-label="Bank installation prerequisites and ownership" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Category</th><th scope="col">Required capability</th><th scope="col">Provision and approval</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Compute and runtime</th><td>Approved VMs or container environment for application, workers and inference if local.</td><td>Bank provisions or authorizes capacity. We supply supported deployment artifacts and requirements after sizing.</td></tr>
+            <tr><th scope="row">Database, storage and recovery</th><td>Database, evidence storage, durable work state, encryption keys, backups and restoration procedures.</td><td>Use bank-managed services or agreed packaged dependencies; define ownership, retention and recovery targets.</td></tr>
+            <tr><th scope="row">Identity and customer context</th><td>SSO, role mapping and a trusted assertion of the verified caller/case scope.</td><td>Bank identity/CRM owners integrate with our backend. A typed account or phone number alone is not authorization.</td></tr>
+            <tr><th scope="row">Secrets and network</th><td>Service identities, secret management, certificates, DNS/TLS, firewall rules and approved ingress/egress.</td><td>Bank controls credentials and routes. No secrets in chat or unrestricted vendor support access.</td></tr>
+            <tr><th scope="row">M-PESA evidence access</th><td>Approved accounts and operations, status-query entitlement and callback/feed or relay routing.</td><td>Bank and provider approvals required. Do not replace existing callback destinations without an agreed design or assume unrestricted history.</td></tr>
+            <tr><th scope="row">Bank source interfaces</th><td>Posting/customer APIs, middleware, streams or controlled files, plus validated field/reference mappings.</td><td>Bank supplies specifications and approved samples. Bank-specific adapters may be required; batch sources limit freshness.</td></tr>
+            <tr><th scope="row">AI runtime and data policy</th><td>Approved model, compatible serving software and sufficient capacity, or approved endpoint access.</td><td>Agree where prompts, responses, embeddings, traces and logs go. Internal application hosting alone does not approve external inference.</td></tr>
+            <tr><th scope="row">Monitoring and support</th><td>Health checks, alerts, audit access, patching, incident escalation and staff training.</td><td>Assign responsibilities between our team and bank operations before operational reliance.</td></tr>
+            <tr><th scope="row">Formal acceptance</th><td>Security, data-handling, legal/procurement and operational approvals, including licence review.</td><td>Approval is bank-specific. Internal installation is not automatic security or regulatory compliance.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">Reuse approved bank infrastructure wherever possible. A small functional test installation is not a production high-availability design. Production sizing must include concurrency, peak event volume, retention, recovery and redundancy.</p>
+    </section>
+
+    <section class="content-section" id="ai-runtime" aria-labelledby="ai-title">
+      <p class="eyebrow">WHAT THE AGENTS ACTUALLY NEED</p>
+      <h2 id="ai-title">An agent runs in our backend, not on every employee laptop</h2>
+      <p class="prose">The agent is our software coordinating a model, conversation state and authorized tools. MCP defines the tool interface; it is not itself a paid agent service. We do not need a separate commercial agent platform just to start. Individual model, framework and connector licences still need review.</p>
+      <div class="card-grid">
+        <article class="info-card"><h3>Local model inside the bank</h3><p>Requires approved model weights/licence, serving software, compute and memory, plus monitoring and maintenance. GPU capacity may be needed for acceptable speed and concurrency; benchmark before buying. The bank may already have an inference platform we can use.</p></article>
+        <article class="info-card"><h3>Explicitly approved model endpoint</h3><p>Requires connectivity, authentication and agreement on model processing, data location, logging and retention. Costs may be usage-based or reserved capacity. Never silently fall back to an external model when local inference fails.</p></article>
+      </div>
+      <aside class="callout callout-info"><strong>Development assistance is not production AI capacity</strong><p>A developer coding-assistant subscription does not provide inference for bank employees using our product. Production AI must be provisioned and approved separately. Model outages should be visible while ordinary search, reconciliation and reports remain usable.</p></aside>
+    </section>
+
+    <section class="content-section" id="resilience" aria-labelledby="resilience-title">
+      <p class="eyebrow">ENGINEERING WORK WE MUST BUDGET FOR</p>
+      <h2 id="resilience-title">Make failures recoverable and visible</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>Persist before acknowledging work</h3><p>Store accepted events and pending jobs durably. Make event delivery, retries and restarts duplicate-safe. Receiving the same callback twice must not create another payment.</p></article>
+        <article class="info-card"><h3>Keep evidence and calculations trustworthy</h3><p>Use exact financial arithmetic, explicit transaction boundaries and versioned rules. Preserve source evidence, watermarks and rejected records. Unknown or delayed results remain pending, not fabricated successes.</p></article>
+        <article class="info-card"><h3>Control access independently of AI</h3><p>Check bank, account, role and verified customer scope in backend services. Minimize model data, audit tool calls and test malicious or misleading source content. AI cannot approve its own financial proposal.</p></article>
+        <article class="info-card"><h3>Prove operational recovery</h3><p>Test source/model outages, failed jobs, backup restoration, migrations, restarts and production failover where required. Bound retries, surface exhausted work and agree who investigates each failure.</p></article>
+      </div>
+    </section>
+
+    <section class="content-section" id="investment" aria-labelledby="investment-title">
+      <p class="eyebrow">UPFRONT VERSUS ONGOING INVESTMENT</p>
+      <h2 id="investment-title">Where the money and effort go</h2>
+      <div class="table-wrap" role="region" aria-label="Upfront and recurring investment categories" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Cost category</th><th scope="col">Upfront work or provision</th><th scope="col">Ongoing requirement</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Product engineering</th><td>Backend/UI, adapters, deterministic matching, AI tools, tests, packaging and documentation.</td><td>Maintenance, supported versions, fixes and product improvements.</td></tr>
+            <tr><th scope="row">Bank integration and onboarding</th><td>Discovery, mapping, source permissions, network setup, identity integration and staff training.</td><td>Source changes, credential rotation and account/workflow administration.</td></tr>
+            <tr><th scope="row">Infrastructure and storage</th><td>Provision approved capacity; purchase hardware only if existing capacity is insufficient.</td><td>Compute, storage growth, backups, redundancy, power/network or hosting allocations and infrastructure operations.</td></tr>
+            <tr><th scope="row">AI inference</th><td>Model evaluation, licence review and local capacity or approved endpoint setup.</td><td>Local serving/support costs or endpoint usage/capacity charges. Local inference is not cost-free.</td></tr>
+            <tr><th scope="row">Security and operational readiness</th><td>Security assessment, deployment hardening, data-policy approval and recovery/acceptance tests.</td><td>Patching, monitoring, audits, incident response and periodic reassessment.</td></tr>
+            <tr><th scope="row">Licences, provider access and support</th><td>Review software/model licences, provider entitlements and commercial agreements.</td><td>Any applicable subscriptions, commercial licences, provider charges and support commitments; terms are not confirmed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">Product, backend/frontend/integration engineering, bank operations/accounting expertise, security/model review and deployment/support are required roles, not necessarily separate full-time hires at the start. Bank staff time is part of the investment even when infrastructure already exists. Agree which party funds each item; our development cost is different from the bank installation cost and the customer price.</p>
+      <aside class="callout callout-warning"><strong>No invented budget or mandatory hardware purchase</strong><p>There is no selected price, fixed server specification, GPU requirement or guaranteed latency. Costs depend on source access, user concurrency, model choice, retention, security expectations and support scope. Open-source dependencies do not eliminate licence obligations or operating costs.</p></aside>
+    </section>
+
+    <section class="content-section" id="first-step" aria-labelledby="first-title">
+      <p class="eyebrow">SPEND IN STAGES</p>
+      <h2 id="first-title">What we need first, and what can wait</h2>
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>Prototype with synthetic records</h3><p>Start with development equipment, engineering time, a test database and controlled examples. Implement the supported investigation and evaluate model options. No production bank data, server purchase or commercial agent-platform subscription is required just to begin testing.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>Confirm a pilot bank and approved environment</h3><p>Secure the operational sponsor, source owners and approved access plan. Inventory existing compute, database, inference, identity and monitoring services before buying replacements. Agree pilot scope and acceptance criteria.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">03</span><div><h3>Measure before sizing and procurement</h3><p>Benchmark approved model quality and latency, concurrent investigations, peak event rates and retention. Include redundancy, restoration and network constraints. Use those results to obtain capacity/licence quotes and assign costs.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">04</span><div><h3>Provision and validate a read-only pilot</h3><p>Install reviewed releases in the approved environment, configure secrets and sources, test end to end and train users. Production resilience and any financial write capability require their own sign-off; do not treat a successful demo as approval.</p></div></li>
+      </ol>
+      <div class="hero-actions">
+        <a class="button button-primary" href="build.html">Follow the full build process</a>
+        <a class="button button-secondary" href="architecture.html">Review API responsibilities</a>
+        <a class="button button-secondary" href="diagram.html">See the technical diagram</a>
+      </div>
+    </section>
+    <footer class="site-footer"><strong>Requirements for a proposed product, not an installed system.</strong><p>This static page collects no customer data and runs no model, live API or financial action. The language and infrastructure recommendations need validation before implementation.</p></footer>
+  </main>
+</body>
+</html>

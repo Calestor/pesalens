@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A plain-language demonstration and pilot plan for bank operations: investigate missing payments using fictional records, prove the workflow, then validate on approved bank evidence.">
+  <title>Demo &amp; Pilot | Bank Reconciliation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the demonstration plan</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Back to the bank reconciliation guide">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy"><strong>Bank Reconciliation</strong><small>Demo and pilot / for bank operations</small></span>
+    </a>
+    <a class="button button-secondary" href="./">Back to guide</a>
+  </header>
+
+  <main class="architecture-page" id="main-content" tabindex="-1">
+    <nav class="product-page-nav" aria-label="Product pages">
+      <strong>Product pages</strong>
+      <a class="button button-secondary" href="./">Concept</a>
+      <a class="button button-secondary" href="architecture.html">Product architecture</a>
+      <a class="button button-secondary" href="build.html">Build &amp; deployment</a>
+      <a class="button button-secondary" href="install.html">Install &amp; run</a>
+      <a class="button button-secondary" href="diagram.html">Technical diagram</a>
+      <a class="button button-secondary" href="requirements.html">Requirements &amp; investment</a>
+      <a class="button button-primary" href="demo.html" aria-current="page">Demo &amp; pilot</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/">PesaLens local sandbox</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#chat">Investigation chat</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#imports">Imports</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#dashboard">Operations dashboard</a>
+    </nav>
+    <section id="overview" aria-labelledby="demo-title">
+      <p class="eyebrow">A PRACTICAL CONVERSATION WITH BANK OPERATIONS</p>
+      <h1 id="demo-title">Demo &amp; pilot</h1>
+      <p class="section-summary">Find the payment. Explain what the records show. Give the employee a clear next step. Demonstrate that workflow first, without asking the bank to understand the underlying technology.</p>
+      <aside class="callout callout-info"><strong>Working PesaLens sandbox: available locally</strong><p>This page documents the plan. A separate local sandbox implements five fictional C2B investigations, preserved JSON evidence, deterministic matching, a delayed bank update, reset, rule-based escalation drafts and a CSV exceptions report. Gemini Flash-Lite is now connected for synthetic chat tests through the read-only MCP tools. Live bank connections and production identity are not implemented. The full five-minute assistant-led story below remains the target, not a claim that every feature is finished.</p><p><a href="http://127.0.0.1:4187/">Open the PesaLens local sandbox</a> while its local server is running on this laptop.</p></aside>
+      <p class="prose"><strong>Integration foundation added:</strong> the sandbox exposes versioned JSON ingestion/search/case/report APIs, preview-first atomic synthetic CSV imports, a chat API and twelve actual MCP tools sharing the same backend. Chat still permits only its original three read-only lookup tools. Open <strong>APIs &amp; MCP</strong> in the application to inspect readiness, or read the <a href="architecture.html#implemented-api">implemented integration contracts</a>. Status/balance/payment-request examples remain reference-only.</p>
+      <aside class="callout callout-info"><strong>Imports: implemented for synthetic files</strong><p>Open <a href="http://127.0.0.1:4187/#imports">Imports</a>, download the C2B or fictional bank-posting template, then preview UTF-8 CSV up to 32 KiB / 100 data rows with exact contract headers. Preview persists the original file text/hash and batch without ingesting evidence. Explicit commit revalidates atomically: identical replays skip; conflicts block every row. The existing connector profile is unchanged. History reopens the 20 most recent current-run batches for that owner/exact scope after refresh; reset clears batches too. No real bank posting/payment occurs. See the <a href="install.html#csv-imports">installation handoff import details</a>.</p></aside>
+      <aside class="callout callout-info"><strong>Operations dashboard: implemented for synthetic records</strong><p>The <a href="http://127.0.0.1:4187/#dashboard">dashboard</a> shows current reconciliation findings, investigation progress and unresolved investigations, oldest provider confirmation first. Ageing uses the visibly labelled fixed demo reference time, not today's clock or time since case opening. Bands are under 1 hour, 1 to under 24 hours, 1 to under 7 days and 7 days or more. Records after the reference time are shown separately without a fabricated zero age. Matched payments may still have open investigations; resolving a case does not clear an accounting discrepancy. Refresh explicitly or reopen the dashboard after changes. No alerts, SLA promises or live bank feed are implemented.</p></aside>
+      <aside class="callout callout-info"><strong>Case management: implemented in the investigation workspace</strong><p>Open a payment in <a href="http://127.0.0.1:4187/">Investigations</a> to assign a demo staff label, record notes, track open/in-progress/waiting/resolved work and reopen an investigation. Resolving requires a reason and never changes the accounting finding or establishes settlement. Writes are attributed to a separate case-manager service profile, not verified human identity, and protected by account scope, current-run/version checks and idempotency keys. APIs and MCP expose the same workflow; investigation chat remains read-only. Saved chats survive refreshes; deliberate demo reset clears chats and case work.</p><p>Further live AI acceptance remains incomplete: the latest ambiguous-reference check received a Gemini HTTP 503; an actual restricted-account lookup was safely denied. No automatic retry or raised usage limit was used.</p></aside>
+      <aside class="callout callout-info"><strong>Provider-independent chat, with a real Gemini demo connection</strong><p><a href="http://127.0.0.1:4187/#chat">Investigation chat</a> has a chat API, server-owned conversation history, evidence references, deterministic finding cards and a bounded MCP lookup loop. Its adapter supports OpenAI-compatible providers and self-hosted models. The owner confirmed a Free-tier project with no billing attached and entered a replacement key through a hidden local prompt. Gemini 3.5 Flash-Lite has answered two real synthetic investigations, including one through the browser, with actual MCP evidence. This verifies a narrow integration path, not comprehensive model accuracy or production readiness.</p><p>Chat exposes three read-only lookup tools. Staff still prepare drafts/reports using workspace controls. There are no automatic provider fallbacks or model retries; usage limits are not a monetary budget guarantee. An initial Gemini 3.8 Flash request returned a high-demand HTTP 503; the demo model was explicitly changed to <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite" target="_blank" rel="noreferrer">Flash-Lite, which Google lists as free-tier eligible</a>. Free-tier availability and quotas can change, and content may be used to improve products. Do not attach billing or send real customer information.</p></aside>
+      <nav class="architecture-nav hero-actions" aria-label="Demo and pilot topics">
+        <a class="button button-primary" href="#value">The operations problem</a>
+        <a class="button button-secondary" href="#interactive-sandbox">How the interactive demo works</a>
+        <a class="button button-secondary" href="#walkthrough">Five-minute walkthrough</a>
+        <a class="button button-secondary" href="#deliverables">What we need to build</a>
+        <a class="button button-secondary" href="#poc-acceptance">POC acceptance checklist</a>
+        <a class="button button-secondary" href="#boundaries">What the demo proves</a>
+        <a class="button button-secondary" href="#review">Questions for the bank</a>
+        <a class="button button-secondary" href="#pilot">A limited bank pilot</a>
+        <a class="button button-secondary" href="#packaging">How we package it</a>
+      </nav>
+      <p class="demo-disclaimer">On smaller screens, scroll tables sideways to read all columns. Table regions are keyboard-focusable.</p>
+    </section>
+
+    <section class="content-section" id="value" aria-labelledby="value-title">
+      <p class="eyebrow">LEAD WITH THE WORK, NOT THE TECHNOLOGY</p>
+      <h2 id="value-title">A customer paid. Where did the money get to?</h2>
+      <p class="prose">A customer says an M-PESA payment has not appeared in their bank account. An employee may need to search several records, contact another team and rebuild the story before responding. We want one workspace that brings the permitted evidence together, explains what is known and prepares a useful handoff when further investigation is needed.</p>
+      <div class="card-grid">
+        <article class="info-card"><h3>For the contact centre</h3><p>Ask a question in ordinary language. Find the relevant payment, see whether checks are still pending and review a supported explanation before answering the caller.</p></article>
+        <article class="info-card"><h3>For payment operations</h3><p>Receive an escalation with the evidence already attached. Distinguish a delayed record from a confirmed discrepancy and keep investigation history in one case.</p></article>
+        <article class="info-card"><h3>For supervisors</h3><p>Review unresolved cases, age and reporting coverage. Trace a summary back to the records behind it rather than relying on an unsupported answer.</p></article>
+        <article class="info-card"><h3>For the bank</h3><p>Test whether this reduces investigation effort and improves handoffs. These are benefits to measure, not savings or accuracy claims we can make before a pilot.</p></article>
+      </div>
+    </section>
+
+    <section class="content-section" id="interactive-sandbox" aria-labelledby="sandbox-title">
+      <p class="eyebrow">PESALENS / AGREED DEMO BUILD DIRECTION</p>
+      <h2 id="sandbox-title">A flight simulator for bank operations</h2>
+      <p class="section-summary">No bank backend does not mean no backend at all. The first PesaLens slice runs our own small demonstration backend and database, using fictional payment records instead of connecting to a real bank. Clients use a working application, not just a slide show or a prerecorded conversation.</p>
+      <div class="card-grid">
+        <article class="info-card"><h3>The client workspace</h3><p>A browser dashboard, transaction search, investigation chat and a case panel with supporting evidence and history. Clients can enter a fictional receipt, inspect the findings and ask follow-up questions within the supported demo scope.</p></article>
+        <article class="info-card"><h3>The presenter panel</h3><p>Separate demonstration controls select a scenario, trigger a clearly labelled Simulate bank update action and reset the fictional dataset and case history to a repeatable starting state. These controls are not bank operations or financial posting tools.</p></article>
+        <article class="info-card"><h3>What genuinely runs</h3><p>The backend stores evidence and cases in SQLite, explicit matching rules calculate findings, and a simulated bank record causes reassessment. The browser searches receipts and demo accounts, shows original JSON and history, and prepares rule-based drafts. Gemini explains synthetic cases through three read-only MCP tools; it does not calculate the accounting finding or perform financial actions.</p></article>
+        <article class="info-card"><h3>What is simulated</h3><p>Customers, accounts, receipts, provider responses, bank records and incoming updates are fictional. Identity is illustrative, not bank SSO. Display PesaLens demonstration - synthetic data, simulated integrations throughout the working demo.</p></article>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Interactive demonstration delivery options" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Approach</th><th scope="col">Client experience</th><th scope="col">Decision and trade-off</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Browser-only prototype</th><td>Clickable screens and sample records without a server.</td><td>Useful for layout review, but weaker proof of real processing. Not the selected build direction.</td></tr>
+            <tr><th scope="row">Working local sandbox</th><td>A browser app backed by a small backend, database, actual matching rules and a planned model connection.</td><td>Selected first milestone: a guided, repeatable demonstration on our laptop, with room for client-led exploration.</td></tr>
+            <tr><th scope="row">Hosted sandbox</th><td>A private demonstration URL clients can access remotely.</td><td>A later option, not required for the first build. Needs access controls, usage limits, hosting and separately approved ongoing costs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="callout callout-info"><strong>A local demo can still depend on online AI</strong><p>A hosted model needs internet access and an approved model setup and budget. If it is unavailable, show the outage explicitly and keep search, evidence and rule-based reconciliation usable; do not substitute canned chat and present it as live AI.</p></aside>
+      <p class="prose"><strong>First build acceptance:</strong> investigate one delayed payment from search to evidence-backed resolution after a simulated bank record arrives; investigate a second unresolved case and produce a reviewable escalation and exceptions report. Reset and repeat the presentation without hard-coded success answers. Test client follow-up questions, ambiguity, denied lookups and temporary failures.</p>
+    </section>
+
+    <section class="content-section" id="walkthrough" aria-labelledby="walkthrough-title">
+      <p class="eyebrow">THE PLANNED FIVE-MINUTE PRESENTATION</p>
+      <h2 id="walkthrough-title">Show one customer story from question to resolution</h2>
+      <aside class="callout callout-warning"><strong>Visible throughout: demonstration data only</strong><p>All customers, accounts, receipts and events are fictional. Updates are released by a simulator, not received from live systems. Staff identity and verified caller context are illustrative; real bank identity and verification controls have not been integrated.</p></aside>
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>The customer calls</h3><p>Present a fictional incoming payment: I sent KSh 5,000 from M-PESA to my bank account, but it has not reflected. The employee opens the demonstration customer case.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>The employee asks naturally</h3><p>Find this payment and explain what the records show. The assistant finds permitted candidates, asks for receipt confirmation when necessary and retrieves the selected case. Its answer must come from the demonstration records, not a prewritten success message.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">03</span><div><h3>A simulated status result arrives</h3><p>The provider record shows completion, but the bank records are still behind. The assistant explains that the bank entry is not yet visible and why this does not establish a missing credit. Show the evidence time and the pending check clearly.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">04</span><div><h3>The delayed bank record arrives</h3><p>Release the matching fictional bank entry. The matching rules reassess the case and the conversation updates with the supporting evidence. The system observes the entry; it does not create a credit to make the example succeed.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">05</span><div><h3>A second case genuinely needs investigation</h3><p>Show a separate unresolved discrepancy. Prepare an escalation draft and an exceptions report from the current records. The employee reviews the handoff; the assistant does not promise a refund or make a corrective posting.</p></div></li>
+      </ol>
+      <p class="prose">Invite the bank employee to ask follow-up questions themselves: Which record supports that? What is still unknown? Show another unresolved payment. A working demonstration should handle these within its supported scope or state its limits honestly.</p>
+    </section>
+
+    <section class="content-section" id="deliverables" aria-labelledby="deliverables-title">
+      <p class="eyebrow">OUR NEXT DELIVERY CHECKLIST</p>
+      <h2 id="deliverables-title">Build a small working sandbox, not just an animation</h2>
+      <div class="table-wrap" role="region" aria-label="Planned demonstration deliverables" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">We need to build</th><th scope="col">What must work in the demonstration</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fictional payment and bank records</th><td>Five C2B examples: delayed, matched, amount conflict, multiple bank candidates and account conflict. Synthetic Daraja-shaped confirmations and our fictional bank-adapter JSON; no real customer information or certified live connector.</td><td>FIRST SLICE WORKING LOCALLY</td></tr>
+            <tr><th scope="row">Working matching and case history</th><td>Exact minor-unit amounts, receipt/account/currency checks and a forward 24-hour demo timing window. Preserve original JSON values and canonical hashes. Repeated identical records do not create another posting; conflicting source identifiers are rejected.</td><td>FIRST SLICE WORKING LOCALLY</td></tr>
+            <tr><th scope="row">A working conversational assistant</th><td>Chat UI, API, history, model adapter and read-only MCP orchestration implemented. Two actual Gemini Flash-Lite investigations verified pending bank evidence and an amount conflict with citations. Full clarification, ambiguity, denied-scope and presentation acceptance remain to be evaluated on the real model.</td><td>REAL MODEL CONNECTED; FULL ACCEPTANCE PENDING</td></tr>
+            <tr><th scope="row">Clearly labelled event simulation</th><td>Presenter controls open the delayed-payment scenario, release one fictional bank posting and reset the demo. Provider status/balance callbacks and B2C/STK requests are reference JSON only, not implemented operations.</td><td>BANK UPDATE WORKING; OTHER FLOWS PLANNED</td></tr>
+            <tr><th scope="row">Actual escalation drafts and reports</th><td>Rule-based, evidence-linked escalation drafts and a CSV exceptions report are generated from current records. Nothing is sent; no AI authorship is claimed.</td><td>FIRST SLICE WORKING LOCALLY</td></tr>
+            <tr><th scope="row">Demonstration preparation and reset</th><td>Reset records, case history and drafts for repeatable meetings. Browser checks cover the guided investigation, visible action failures and mobile layouts. AI questions, model outages and bank-role permissions still need implementation and testing.</td><td>RESET WORKING; FULL ACCEPTANCE PENDING</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">The first slice uses a small Python/FastAPI backend, a TypeScript/React workspace and SQLite for this laptop demo. PostgreSQL remains the later deployment target and will require migration and validation. No PostgreSQL or Docker installation was performed. A working local backend does not establish a production bank connection or a production-ready deployment.</p>
+      <p class="prose">Keep the first demonstration read-only financially. A future corrective-posting example, if included later, must be labelled a draft approval illustration and must never imply that it writes to a real bank ledger.</p>
+    </section>
+
+    <section class="content-section" id="poc-acceptance" aria-labelledby="poc-acceptance-title">
+      <p class="eyebrow">TESTED WORKFLOW / EXPLICIT REMAINING GATES</p>
+      <h2 id="poc-acceptance-title">Synthetic POC acceptance checklist</h2>
+      <p class="section-summary">Rehearsed on 17 December 2026 in disposable, AI-disabled installations. The deterministic workflow passed locally. This is not complete AI-led acceptance, a real-data pilot or bank production approval.</p>
+      <div class="table-wrap" role="region" aria-label="Synthetic POC acceptance results" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Check</th><th scope="col">Observed result</th><th scope="col">Status and boundary</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Source-only installation</th><td>Staged source and locks without private data/settings or existing builds/dependencies. Installed new project-local dependencies, built, generated new credentials, passed checks and repeated the browser journey.</td><td>PASS on the same laptop. Another technical person's clean-machine installation remains pending.</td></tr>
+            <tr><th scope="row">Atomic imports and duplicate safety</th><td>Invalid mixed CSV could not commit; previews left the original five payments unchanged. Three valid C2B rows created two cases; full replay created zero.</td><td>PASS with actual browser uploads and HTTP checks.</td></tr>
+            <tr><th scope="row">Matching and evidence</th><td>One imported payment matched KES 1,200.00. Another retained KES 7,000.00 versus KES 6,900.00. Uploaded CSV and stored JSON hashes verified.</td><td>PASS for the synthetic contracts, not real-bank mapping or immutable-audit certification.</td></tr>
+            <tr><th scope="row">Investigation to reporting</th><td>Assigned a demo staff label, added a note and resolved with a required reason. Reload preserved casework without changing findings/evidence. Unsent escalation and downloaded/stored reports retained the accounting conflict.</td><td>PASS. Demo service attribution, not employee SSO; no money moved.</td></tr>
+            <tr><th scope="row">Dashboard and scoped integration access</th><td>Seven payments, five unreconciled, six operationally unresolved; fixed-reference ageing labelled. Restricted service lookup/search, unauthorized ingestion and another owner's report were denied appropriately.</td><td>PASS within the declared local-demo boundary. Browser access is not bank-grade authorization.</td></tr>
+            <tr><th scope="row">Restart and offline recovery</th><td>Stopped/restarted the isolated backend, then restored a stopped SQLite copy at a different path. All table hashes and API/report results matched.</td><td>PASS for exercised synthetic records. Chat was empty; populated conversation/key recovery, another-machine restore and production recovery targets remain unverified.</td></tr>
+            <tr><th scope="row">AI-disabled operation</th><td>All deterministic steps worked; model disconnection was visible, question entry/send disabled, zero chat attempts and zero external browser requests.</td><td>PASS without inference. This does not certify real-provider outages or answer quality.</td></tr>
+            <tr><th scope="row">Complete real-model presentation</th><td>Earlier narrow Gemini checks exist; comprehensive clarification, changed-evidence and presentation acceptance are incomplete.</td><td>BLOCKED: existing ten-attempt cap exhausted and unchanged. Agree explicit test capacity before further calls; no reset or paid fallback.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">The source handoff README includes the detailed checklist and repeatable browser command in section 11. The source-only installation passed 61 backend and 19 MCP/model-fixture tests plus lint/build checks; the browser acceptance journey then passed on that installation. This used existing laptop runtimes and installed Chrome, not a new machine. Existing chats, imports, casework, credentials and model limits in the presenter were untouched; every live database table hash stayed unchanged.</p>
+      <aside class="callout callout-warning"><strong>New dependency gate discovered during installation</strong><p>The fresh npm install and subsequent audits report a critical cross-spawn advisory in both projects and a low minimatch advisory in frontend tooling. Cross-spawn 7.0.6 is used by frontend ESLint and the MCP client dependency; the reported command-injection conditions concern Windows spawning, not a demonstrated exploit of our macOS demo. Fixes are available, but no automatic updates were applied. Triage and validate compatible dependency fixes before approving a bank-facing release. All 18 existing browser tests passed; functional success does not clear this dependency gate.</p></aside>
+      <aside class="callout callout-warning"><strong>Before calling this a bank POC</strong><p>Name bank operations and technical owners; agree one C2B workflow, permitted sources, measurable success criteria and sign-off. Finish independent installation, populated conversation recovery and approved live-AI acceptance. Real data or remote access additionally require identity/account entitlement, approved hosting/network, secrets and source/model data-handling controls. Do not expose the current local browser demo as a remote bank system.</p></aside>
+    </section>
+
+    <section class="content-section" id="boundaries" aria-labelledby="boundaries-title">
+      <p class="eyebrow">CREDIBILITY THROUGH HONEST BOUNDARIES</p>
+      <h2 id="boundaries-title">What a successful demo does, and does not, prove</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>It can demonstrate the experience</h3><p>Employees can explore the supported workflow, ask questions, inspect evidence and review reports from fictional records. We can demonstrate our implemented logic and uncertainty handling on those examples.</p></article>
+        <article class="info-card"><h3>It cannot prove bank readiness</h3><p>It does not establish real source access, production performance, correct mappings on bank records, security approval, achieved savings or a measured matching rate. Those require a bank-approved pilot and further validation.</p></article>
+      </div>
+      <p class="prose">Bring a one-page capability statement separating what works, what is simulated and what is not built. Offer the deployment and security proposal separately for technology and control teams. Operations staff should be able to assess the workflow without understanding the technical implementation.</p>
+    </section>
+
+    <section class="content-section" id="review" aria-labelledby="review-title">
+      <p class="eyebrow">TURN INTEREST INTO EVIDENCE</p>
+      <h2 id="review-title">Questions to ask the bank operations team</h2>
+      <ul class="prose">
+        <li>How do you investigate this type of missing-payment complaint today, and where does the work get stuck?</li>
+        <li>Which records do you trust, how current are they, and who can authorize access?</li>
+        <li>What must an escalation contain before the next team can act?</li>
+        <li>Which cases would make this tool useful, and which answers would you consider unsafe or unacceptable?</li>
+        <li>Who owns the process, budget and pilot decision, and how would you judge improvement?</li>
+      </ul>
+      <p class="prose">Ask to observe the current process or review approved examples. Interest in a demonstration is useful feedback, not a purchase commitment.</p>
+    </section>
+
+    <section class="content-section" id="pilot" aria-labelledby="pilot-title">
+      <p class="eyebrow">SELL THE NEXT PROOF, NOT AN UNPROVEN PROMISE</p>
+      <h2 id="pilot-title">Propose one limited, read-only bank pilot</h2>
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>Name the owners and narrow the scope</h3><p>One bank, one incoming or outgoing payment flow and two approved record sources. Identify the operations sponsor, source owners and reviewers. Agree the duration, exclusions and support responsibilities.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>Approve the evidence and environment</h3><p>Start with authorized historical files if live interfaces are not yet available. Agree access, retention, model-data handling and deployment before using bank data. Historical evidence can test investigations without claiming real-time operation.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">03</span><div><h3>Measure against the current process</h3><p>Establish a baseline for investigation effort, exception age, reporting work and handoff quality. Define acceptable findings and unsafe-answer tests with bank staff. Set thresholds together rather than inventing performance claims.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">04</span><div><h3>Review outcomes and the buying decision</h3><p>Compare bank-reviewed results with the agreed criteria, disclose limitations and estimate integration/support costs. Decide whether to proceed, revise or stop. A paid discovery engagement or scoped paid pilot is a commercial option, not an agreed offer.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="content-section" id="packaging" aria-labelledby="packaging-title">
+      <p class="eyebrow">PACKAGE IN STAGES</p>
+      <h2 id="packaging-title">Demo package, pilot package, then a production offering</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>First: a demonstration package</h3><p>Working synthetic-data sandbox, five-minute story, employee-led questions, reset instructions and clear limitations. Purpose: validate the workflow and earn a pilot conversation.</p></article>
+        <article class="info-card"><h3>Next: a pilot proposal</h3><p>Named sponsor, one flow, evidence sources, deployment/data boundaries, acceptance criteria, responsibilities, schedule and separately agreed fees. Purpose: test value on approved bank evidence.</p></article>
+        <article class="info-card"><h3>Then: a deployable product</h3><p>Validated installation, integration documentation, release/update process, security and recovery evidence, support model and commercial terms. Production use requires the bank approvals described in the build plan.</p></article>
+        <article class="info-card"><h3>Current position</h3><p>The documentation and a first non-AI local sandbox slice are available. The full assistant-led demonstration is not finished; model setup and costs still need approval. The sandbox is synthetic-only and financially read-only, with no real bank SSO or production access controls. Do not expose it publicly or package it as finished banking software.</p></article>
+      </div>
+      <div class="hero-actions">
+        <a class="button button-primary" href="./#experience">View the existing illustrative examples</a>
+        <a class="button button-secondary" href="build.html">Read the delivery process</a>
+        <a class="button button-secondary" href="requirements.html">Review requirements and investment</a>
+      </div>
+    </section>
+    <footer class="site-footer"><strong>A demonstration and pilot plan, separate from the local sandbox.</strong><p>This documentation page performs no payment lookup, model call, reconciliation or financial action. The main guide examples remain fixed illustrations. The linked local PesaLens application runs the first synthetic-data reconciliation slice; AI and live integrations remain unimplemented.</p></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2100" viewBox="0 0 2000 2100" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Bank operations AI-MCP kit: technical components and external requirements</title>
+  <desc id="diagram-description">One proposed bank-controlled deployment. Teal KIT boxes are our product deliverables. Blue BANK boxes are bank-provided systems and approvals. Purple DEP boxes are third-party runtime dependencies. Amber EXT boxes are external services. Employee requests pass through our web workspace, API, assistant and MCP tools to authorized case services and adapters. Source events enter durable intake and deterministic reconciliation, then update cases and reports. The local model and data services remain inside the bank boundary. External M-PESA status requests return asynchronously. A dashed later-only lane shows human-approved corrective postings, disabled in the initial read-only pilot.</desc>
+  <link xmlns="http://www.w3.org/1999/xhtml" rel="icon" href="data:,"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334e68"/></marker>
+    <marker id="external-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a45f10"/></marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #18374d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 18px; }
+      .boundary-title { font-size: 19px; font-weight: 700; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .body { font-size: 18px; }
+      .note { font-size: 16px; }
+      .kit rect { fill: #e7f5f0; stroke: #087f71; stroke-width: 2; }
+      .bank rect { fill: #eaf1ff; stroke: #3565ae; stroke-width: 2; }
+      .dep rect { fill: #f3edff; stroke: #7855ab; stroke-width: 2; }
+      .ext rect { fill: #fff1d9; stroke: #b16a12; stroke-width: 2; }
+      .edge { fill: none; stroke: #334e68; stroke-width: 2.5; marker-end: url(#arrow); }
+      .external-edge { fill: none; stroke: #a45f10; stroke-width: 3; marker-end: url(#external-arrow); }
+      .label { font-size: 15px; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect width="2000" height="2100" fill="#fff"/>
+  <text class="title" x="40" y="46">AI-MCP BANK OPERATIONS KIT: THE COMPLETE TECHNICAL VIEW</text>
+  <text class="subtitle" x="40" y="78">Proposed design only. Colour shows responsibility, not hosting location. No component is implemented by this website.</text>
+  <g class="kit"><rect x="40" y="100" width="400" height="46" rx="8"/><text class="heading" x="55" y="130">KIT: our product deliverables</text></g>
+  <g class="bank"><rect x="465" y="100" width="440" height="46" rx="8"/><text class="heading" x="480" y="130">BANK: systems / access / controls</text></g>
+  <g class="dep"><rect x="930" y="100" width="470" height="46" rx="8"/><text class="heading" x="945" y="130">DEP: third-party runtime dependencies</text></g>
+  <g class="ext"><rect x="1425" y="100" width="535" height="46" rx="8"/><text class="heading" x="1440" y="130">EXT: external services / approval needed</text></g>
+
+  <rect x="20" y="170" width="1500" height="1880" rx="18" fill="#f7fafc" stroke="#91a6b6" stroke-width="2"/>
+  <text class="boundary-title" x="44" y="204">BANK-CONTROLLED ENVIRONMENT: ON-PREM OR APPROVED PRIVATE ENVIRONMENT</text>
+  <rect x="1560" y="170" width="420" height="1880" rx="18" fill="#fffbf3" stroke="#cba56a" stroke-width="2" stroke-dasharray="9 7"/>
+  <text class="boundary-title" x="1580" y="204">OUTSIDE THE BANK BOUNDARY</text>
+
+  <g aria-label="Request and evidence flow arrows">
+    <path class="edge" d="M420 305 H500"/>
+    <text class="label" x="425" y="290">use chat</text>
+    <path class="edge" d="M950 305 H1040"/>
+    <text class="label" x="956" y="290">SSO / case</text>
+    <path class="edge" d="M725 380 V450"/>
+    <text class="label" x="735" y="417">our API</text>
+    <path class="edge" d="M500 565 H455 V635 H240 V680"/>
+    <text class="label" x="250" y="657">question + trusted context</text>
+    <path class="edge" d="M420 770 H500"/>
+    <text class="label" x="426" y="751">tools</text>
+    <path class="edge" d="M240 860 V950"/>
+    <text class="label" x="250" y="908">inference</text>
+    <path class="edge" d="M725 860 V950"/>
+    <text class="label" x="735" y="902">authorized calls</text>
+    <path class="edge" d="M950 525 H975 V920 H850 V950" stroke-dasharray="6 5"/>
+    <text class="label" x="805" y="612">non-AI API path</text>
+    <path class="edge" d="M950 1040 H1040"/>
+    <text class="label" x="955" y="1020">lookup</text>
+    <path class="edge" d="M1250 1130 V1220"/>
+    <text class="label" x="1260" y="1177">bank read API</text>
+    <path class="edge" d="M500 1040 H455 V1300 H420"/>
+    <text class="label" x="465" y="1170">scoped data</text>
+    <path class="edge" d="M500 1330 H420"/>
+    <text class="label" x="426" y="1355">persist</text>
+    <path class="edge" d="M950 1300 H1000 V635 H1250 V680"/>
+    <text class="label" x="1045" y="625">normalized records to rules</text>
+    <path class="edge" d="M1040 800 H995 V900 H900 V950"/>
+    <text class="label" x="1050" y="889">rule results to cases</text>
+    <path class="edge" d="M1250 1400 V1510"/>
+    <text class="label" x="1260" y="1455">events / files</text>
+    <path class="edge" d="M1040 1600 H980 V1450 H725 V1400"/>
+    <text class="label" x="730" y="1475">durable source evidence</text>
+    <path class="external-edge" d="M1460 1000 H1540 V525 H1600"/>
+    <text class="label" x="1530" y="910" transform="rotate(-90 1530 910)">outbound status request</text>
+    <path class="external-edge" d="M1770 630 V685 H1960 V1600 H1460"/>
+    <text class="label" x="1595" y="1575">asynchronous callback</text>
+  </g>
+
+  <g class="bank" id="bank-users">
+    <rect x="60" y="230" width="360" height="150" rx="12"/>
+    <text class="heading" x="80" y="265">BANK: staff + host applications</text>
+    <text class="body" x="80" y="300"><tspan x="80">Contact centre / operations / finance</tspan><tspan x="80" dy="27">Existing CRM may embed our UI</tspan><tspan x="80" dy="27">Caller verification stays with bank</tspan></text>
+  </g>
+  <g class="kit" id="web-workspace">
+    <rect x="500" y="230" width="450" height="150" rx="12"/>
+    <text class="heading" x="520" y="265">KIT: browser workspace</text>
+    <text class="body" x="520" y="300"><tspan x="520">AI chat + evidence + pending/error states</tspan><tspan x="520" dy="27">Case queue / dashboards / reports</tspan><tspan x="520" dy="27">No per-employee MCP installation</tspan></text>
+  </g>
+  <g class="bank" id="bank-identity">
+    <rect x="1040" y="230" width="420" height="150" rx="12"/>
+    <text class="heading" x="1060" y="265">BANK: identity + customer scope</text>
+    <text class="body" x="1060" y="300"><tspan x="1060">SSO identity provider / role mapping</tspan><tspan x="1060" dy="27">Verified CRM/caller context</tspan><tspan x="1060" dy="27">Bank-approved access policies</tspan></text>
+  </g>
+  <g class="kit" id="connector-kit">
+    <rect x="60" y="450" width="360" height="150" rx="12"/>
+    <text class="heading" x="80" y="485">KIT: self-integration toolkit</text>
+    <text class="body" x="80" y="520"><tspan x="80">OpenAPI / MCP / event contracts</tspan><tspan x="80" dy="27">Connector SDK + reference adapters</tspan><tspan x="80" dy="27">Synthetic sandbox + contract tests</tspan></text>
+  </g>
+  <g class="kit" id="api-boundary">
+    <rect x="500" y="450" width="450" height="150" rx="12"/>
+    <text class="heading" x="520" y="485">KIT: API + policy boundary</text>
+    <text class="body" x="520" y="520"><tspan x="520">Authentication / validated customer context</tspan><tspan x="520" dy="27">Bank, account and role authorization</tspan><tspan x="520" dy="27">REST + progress events / bounded requests</tspan></text>
+  </g>
+  <g class="kit" id="audit-observability">
+    <rect x="1040" y="450" width="420" height="150" rx="12"/>
+    <text class="heading" x="1060" y="485">KIT: audit + observability</text>
+    <text class="body" x="1060" y="520"><tspan x="1060">Tool calls / evidence / human decisions</tspan><tspan x="1060" dy="27">Metrics / job failures / source freshness</tspan><tspan x="1060" dy="27">Cross-cutting: applies to every service</tspan></text>
+  </g>
+  <g class="kit" id="ai-orchestrator">
+    <rect x="60" y="680" width="360" height="180" rx="12"/>
+    <text class="heading" x="80" y="715">KIT: AI orchestration</text>
+    <text class="body" x="80" y="750"><tspan x="80">Conversation + model adapter</tspan><tspan x="80" dy="27">Clarification / citations / grounding</tspan><tspan x="80" dy="27">Tool requests, never self-approval</tspan><tspan x="80" dy="27">No source credentials in prompts</tspan></text>
+  </g>
+  <g class="kit" id="mcp-server">
+    <rect x="500" y="680" width="450" height="180" rx="12"/>
+    <text class="heading" x="520" y="715">KIT: scoped MCP server</text>
+    <text class="body" x="520" y="750"><tspan x="520">search_payments / request_mpesa_status</tspan><tspan x="520" dy="27">get_reconciliation_case / request_report</tspan><tspan x="520" dy="27">create_escalation_draft</tspan><tspan x="520" dy="27">Typed inputs + backend permission checks</tspan></text>
+  </g>
+  <g class="kit" id="matching-engine">
+    <rect x="1040" y="680" width="420" height="180" rx="12"/>
+    <text class="heading" x="1060" y="715">KIT: deterministic matching engine</text>
+    <text class="body" x="1060" y="750"><tspan x="1060">Reference / amount / currency / status</tspan><tspan x="1060" dy="27">Timing windows / fees / completeness</tspan><tspan x="1060" dy="27">Versioned rules + exact calculations</tspan><tspan x="1060" dy="27">Matched / pending / exception</tspan></text>
+  </g>
+  <g class="dep" id="local-model">
+    <rect x="60" y="950" width="360" height="180" rx="12"/>
+    <text class="heading" x="80" y="985">DEP: local model + runtime</text>
+    <text class="body" x="80" y="1020"><tspan x="80">Bank-approved model and licence</tspan><tspan x="80" dy="27">Inference inside the bank boundary</tspan><tspan x="80" dy="27">Capacity / evaluation / versioning</tspan><tspan x="80" dy="27">No automatic external AI calls</tspan></text>
+  </g>
+  <g class="kit" id="application-services">
+    <rect x="500" y="950" width="450" height="180" rx="12"/>
+    <text class="heading" x="520" y="985">KIT: shared application services</text>
+    <text class="body" x="520" y="1020"><tspan x="520">Investigations / scoped search / case state</tspan><tspan x="520" dy="27">Status jobs / escalation drafts / reports</tspan><tspan x="520" dy="27">Evidence lineage + as-of report versions</tspan><tspan x="520" dy="27">Same services for REST and MCP clients</tspan></text>
+  </g>
+  <g class="kit" id="source-adapters">
+    <rect x="1040" y="950" width="420" height="180" rx="12"/>
+    <text class="heading" x="1060" y="985">KIT: source adapters</text>
+    <text class="body" x="1060" y="1020"><tspan x="1060">M-PESA / bank API / middleware / files</tspan><tspan x="1060" dy="27">Secure credential use / field mapping</tspan><tspan x="1060" dy="27">Provider limits / bounded retries</tspan><tspan x="1060" dy="27">Bank-specific connectors may be needed</tspan></text>
+  </g>
+  <g class="dep" id="data-services">
+    <rect x="60" y="1220" width="360" height="180" rx="12"/>
+    <text class="heading" x="80" y="1255">DEP: data + messaging services</text>
+    <text class="body" x="80" y="1290"><tspan x="80">Relational records / cases / search</tspan><tspan x="80" dy="27">Encrypted original-evidence storage</tspan><tspan x="80" dy="27">Durable queue / jobs / replay state</tspan><tspan x="80" dy="27">Bundled or bank-managed, as agreed</tspan></text>
+  </g>
+  <g class="kit" id="reconciliation-workers">
+    <rect x="500" y="1220" width="450" height="180" rx="12"/>
+    <text class="heading" x="520" y="1255">KIT: evidence processing workers</text>
+    <text class="body" x="520" y="1290"><tspan x="520">Normalize / deduplicate / map references</tspan><tspan x="520" dy="27">Late events / watermarks / rule execution</tspan><tspan x="520" dy="27">Update cases, reports and chat progress</tspan><tspan x="520" dy="27">Visible retry and failed-message handling</tspan></text>
+  </g>
+  <g class="bank" id="bank-source-systems">
+    <rect x="1040" y="1220" width="420" height="180" rx="12"/>
+    <text class="heading" x="1060" y="1255">BANK: source systems + interfaces</text>
+    <text class="body" x="1060" y="1290"><tspan x="1060">Core banking / CRM / payment gateway</tspan><tspan x="1060" dy="27">Approved APIs, streams or controlled files</tspan><tspan x="1060" dy="27">Posting evidence / account mappings</tspan><tspan x="1060" dy="27">Actual interfaces must be verified</tspan></text>
+  </g>
+  <g class="kit" id="release-package">
+    <rect x="60" y="1510" width="360" height="180" rx="12"/>
+    <text class="heading" x="80" y="1545">KIT: release + deployment</text>
+    <text class="body" x="80" y="1580"><tspan x="80">Versioned images / signed releases</tspan><tspan x="80" dy="27">Configuration / migrations / runbooks</tspan><tspan x="80" dy="27">Dependency inventory / upgrade tests</tspan><tspan x="80" dy="27">No unrestricted vendor remote access</tspan></text>
+  </g>
+  <g class="bank" id="bank-environment">
+    <rect x="500" y="1510" width="450" height="180" rx="12"/>
+    <text class="heading" x="520" y="1545">BANK: environment + approvals</text>
+    <text class="body" x="520" y="1580"><tspan x="520">Compute / network / keys / secret manager</tspan><tspan x="520" dy="27">Model capacity / backup and recovery</tspan><tspan x="520" dy="27">Source permissions / security sign-off</tspan><tspan x="520" dy="27">Agreed support, retention and ownership</tspan></text>
+  </g>
+  <g class="kit" id="event-intake">
+    <rect x="1040" y="1510" width="420" height="180" rx="12"/>
+    <text class="heading" x="1060" y="1545">KIT: callback + event intake</text>
+    <text class="body" x="1060" y="1580"><tspan x="1060">Provider result / timeout correlation</tspan><tspan x="1060" dy="27">Bank stream / relay / file validation</tspan><tspan x="1060" dy="27">Approved ingress, then durable storage</tspan><tspan x="1060" dy="27">Repeated delivery is not a new payment</tspan></text>
+  </g>
+
+  <g class="ext" id="external-entitlement">
+    <rect x="1600" y="230" width="340" height="150" rx="12"/>
+    <text class="heading" x="1620" y="265">EXT: provider entitlement</text>
+    <text class="body" x="1620" y="300"><tspan x="1620">Approved B2C / C2B accounts</tspan><tspan x="1620" dy="27">Permitted operations + credentials</tspan><tspan x="1620" dy="27">Not granted by a phone number</tspan></text>
+  </g>
+  <g class="ext" id="external-mpesa">
+    <rect x="1600" y="450" width="340" height="180" rx="12"/>
+    <text class="heading" x="1620" y="485">EXT: Safaricom / M-PESA</text>
+    <text class="body" x="1620" y="520"><tspan x="1620">Known-transaction status API</tspan><tspan x="1620" dy="27">Asynchronous result / timeout</tspan><tspan x="1620" dy="27">Approved evidence feeds only</tspan><tspan x="1620" dy="27">No unrestricted customer history</tspan></text>
+  </g>
+  <g class="dep" id="dependency-supply">
+    <rect x="1600" y="740" width="340" height="220" rx="12"/>
+    <text class="heading" x="1620" y="775">DEP: approved software supply</text>
+    <text class="body" x="1620" y="810"><tspan x="1620">Libraries / images / model weights</tspan><tspan x="1620" dy="27">Review licences and versions</tspan><tspan x="1620" dy="27">Import through approved channels</tspan><tspan x="1620" dy="27">Not a production-data connection</tspan><tspan x="1620" dy="27">No mandatory live download path</tspan></text>
+  </g>
+  <g class="ext" id="optional-remote-model">
+    <rect x="1600" y="1080" width="340" height="240" rx="12" stroke-dasharray="7 5"/>
+    <text class="heading" x="1620" y="1115">EXT: optional remote model</text>
+    <text class="body" x="1620" y="1150"><tspan x="1620">ALTERNATIVE, NOT ACTIVE HERE</tspan><tspan x="1620" dy="27">May replace the local model</tspan><tspan x="1620" dy="27">Only with explicit bank approval</tspan><tspan x="1620" dy="27">Approve prompts, logs, retention</tspan><tspan x="1620" dy="27">and every data destination</tspan><tspan x="1620" dy="27">No automatic fallback to cloud AI</tspan></text>
+  </g>
+  <text class="note" x="1600" y="1715"><tspan x="1600">Only the M-PESA request/result links</tspan><tspan x="1600" dy="24">are active external runtime paths in</tspan><tspan x="1600" dy="24">this illustrated deployment.</tspan><tspan x="1600" dy="36">Network and callback routing still</tspan><tspan x="1600" dy="24">need bank/provider approval.</tspan></text>
+
+  <g id="later-posting-lane">
+    <rect x="60" y="1810" width="1400" height="170" rx="12" fill="#fff" stroke="#687b8c" stroke-width="2" stroke-dasharray="9 6"/>
+    <text class="heading" x="80" y="1846">LATER ONLY: SEPARATELY APPROVED POSTING WORKFLOW (DISABLED IN INITIAL PILOT)</text>
+    <text class="body" x="80" y="1884"><tspan x="80">KIT: evidence-backed draft + deterministic validation</tspan><tspan x="80" dy="29">BANK: exact-version human maker-checker approval + approved execution interface</tspan><tspan x="80" dy="29">KIT + BANK: duplicate / in-flight checks, submission outcome confirmation and re-reconciliation</tspan></text>
+  </g>
+  <text class="note" x="60" y="2020">Arrows show selected request / evidence directions. Responses return to the case. Crossings without dots are not junctions.</text>
+  <text class="note" x="40" y="2084">All product components, interfaces, packaging and deployment choices are proposed. Bank access, model approval and production readiness remain unverified.</text>
+</svg>

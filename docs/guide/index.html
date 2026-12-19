@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Bank Reconciliation: a working-name concept for AI-assisted M-PESA reconciliation using authorized B2C and C2B accounts, approved source data, deterministic matching and auditable reports.">
+  <title>M-PESA Reconciliation | Bank Concept Guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230e7169'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-size='38' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the guide</a>
+  <header class="site-header">
+    <a class="brand" href="#overview" aria-label="Bank Reconciliation concept overview">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy"><strong>Bank Reconciliation</strong><small>Working name / bank concept guide</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="status-pill">Concept / not a live service</span>
+      <a class="header-architecture-link" href="architecture.html">Architecture</a>
+      <button class="button button-secondary" id="print-button" type="button">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Guide chapters">
+      <p class="sidebar-label">THE DISCUSSION GUIDE</p>
+      <nav aria-label="Chapters"><ul id="chapter-nav"></ul></nav>
+      <div class="sidebar-note">
+        <strong>Bank reconciliation comes first.</strong>
+        <p>Primary scope: a bank's internal M-PESA reconciliation. A bank-to-merchant assistant and the earlier integration platform are separate future options, not pilot commitments.</p>
+      </div>
+    </aside>
+
+    <main id="main-content" tabindex="-1">
+      <nav class="product-page-nav" aria-label="Product pages">
+        <strong>Product pages</strong>
+        <a class="button button-primary" href="./" aria-current="page">Concept</a>
+        <a class="button button-secondary" href="architecture.html">Product architecture</a>
+        <a class="button button-secondary" href="build.html">Build &amp; deployment</a>
+        <a class="button button-secondary" href="install.html">Install &amp; run</a>
+        <a class="button button-secondary" href="diagram.html">Technical diagram</a>
+        <a class="button button-secondary" href="requirements.html">Requirements &amp; investment</a>
+        <a class="button button-secondary" href="demo.html">Demo &amp; pilot</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/">PesaLens local sandbox</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/#chat">PesaLens investigation chat</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/#imports">Imports</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/#dashboard">Operations dashboard</a>
+      </nav>
+      <div class="mobile-chapters">
+        <label for="chapter-select">Jump to a chapter</label>
+        <select id="chapter-select"></select>
+      </div>
+
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">BANK OPERATIONS / AI-ASSISTED M-PESA RECONCILIATION</p>
+          <h1 id="hero-title">Reconcile the records.<br>Explain the exceptions.</h1>
+          <p class="hero-lead">A proposed workspace for banks to connect authorized M-PESA B2C/C2B and banking records. Reconcile continuously where feeds allow, investigate through permissioned AI tools and generate evidence-backed reports. A later approved workflow could prepare corrective postings for human review, never autonomous AI corrections.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#experience">Explore the experience</a>
+            <a class="button button-secondary" href="#story">Read the full idea</a>
+            <a class="button button-secondary" href="architecture.html">Product architecture</a>
+            <a class="button button-secondary" href="build.html">Build &amp; deployment</a>
+          </div>
+          <div class="hero-meta"><span>Bank internal operations</span><span>Authorized accounts and sources</span><span>Read-only pilot proposed</span></div>
+        </div>
+        <div class="hero-visual">
+          <div class="system-orbit" aria-label="Authorized bank and M-PESA source feeds flow to a deterministic reconciliation engine, with MCP tools for AI investigation, then to exceptions and reports">
+            <div class="orbit-node node-business"><span>01 / SOURCE FEEDS</span><strong>M-PESA +<br>bank records</strong><small>Approved feeds and imports</small></div>
+            <div class="orbit-node node-platform"><span>02 / RECONCILIATION</span><strong>Rules match.<br>AI explains.</strong><small>MCP exposes approved tools</small></div>
+            <div class="orbit-node node-provider"><span>03 / BANK OUTPUTS</span><strong>Exceptions<br>+ reports</strong><small>Evidence for team review</small></div>
+          </div>
+          <p class="orbit-caption">The engine computes matches. MCP connects the assistant to approved tools; AI does not replace reconciliation rules or bank review.</p>
+        </div>
+      </section>
+
+      <section class="quick-take" aria-label="The idea in three sentences">
+        <div class="quick-item"><strong>The paying customer</strong><p>Banks fund a workspace for their internal payment operations teams.</p></div>
+        <div class="quick-item"><strong>Evidence, not AI guesses</strong><p>Rules reconcile source records. Investigations and reports trace back to available evidence.</p></div>
+        <div class="quick-item"><strong>A read-only pilot</strong><p>Review records, exceptions and reports without posting entries, issuing refunds or moving money.</p></div>
+      </section>
+
+      <section class="scenario-section" id="experience" aria-labelledby="experience-title">
+        <div class="section-heading">
+          <p class="eyebrow">START WITH THE BANK'S WORK</p>
+          <h2 id="experience-title">From payment records to a reviewable result</h2>
+          <p>Choose a workflow. These examples explain the proposed experience; they do not execute reconciliation or connect to live systems.</p>
+        </div>
+        <div class="scenario-tabs" role="tablist" aria-label="Bank workflow">
+          <button class="scenario-tab" id="tab-b2c" type="button" role="tab" aria-selected="true" aria-controls="scenario-panel" tabindex="0" data-scenario="b2c">B2C payments</button>
+          <button class="scenario-tab" id="tab-c2b" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-scenario="c2b">C2B payments</button>
+          <button class="scenario-tab" id="tab-analyst" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-scenario="analyst">Operations team</button>
+          <button class="scenario-tab" id="tab-management" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-scenario="management">Management reports</button>
+          <button class="scenario-tab" id="tab-contact" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-scenario="contact">Contact-centre chat</button>
+        </div>
+        <div class="scenario-panel" id="scenario-panel" role="tabpanel" aria-labelledby="tab-b2c" tabindex="0"></div>
+        <p class="demo-disclaimer">Explanatory demo only. No account is connected, no reconciliation engine or AI model runs, and no financial action or notification is executed. Do not enter credentials in this guide.</p>
+      </section>
+
+      <div id="guide-sections"></div>
+
+      <section class="content-section" id="questions" aria-labelledby="questions-title">
+        <p class="eyebrow">LET'S MAKE THE DISCUSSION EASIER</p>
+        <h2 id="questions-title">Questions worth asking</h2>
+        <p class="section-summary">Key boundaries for a bank-led, evidence-based pilot.</p>
+        <div class="faq-list">
+          <details><summary>Does MCP do the reconciliation?</summary><p>No. A deterministic engine applies configured matching rules and calculates differences. MCP exposes permissioned tools to an AI assistant, which helps investigate and explain evidence. AI suggestions are not confirmed matches.</p></details>
+          <details><summary>Does every customer lookup require connecting an M-PESA account?</summary><p>No. Authorized administrators configure the bank's approved B2C/C2B connections and credentials once, with ongoing credential management. Staff then use those connections within their permissions. A customer phone number or account identifier is a search input, not a new connection or authorization to access unrelated M-PESA records.</p></details>
+          <details><summary>Can contact-centre staff investigate payments through chat?</summary><p>Yes, that is a proposed workspace. After verifying the caller through bank procedures, the employee asks in natural language using the verified customer context or receipt reference. The assistant searches permitted records, asks for clarification when needed, requests authorized status checks and returns evidence and pending states in chat. It can draft an escalation, but cannot promise or execute a credit. The contact-centre tab shows only a fixed fictional conversation.</p></details>
+          <details><summary>What does AI-ready out of the box mean?</summary><p>AI chat, scoped investigation tools, evidence-linked answers and escalation drafts are core product requirements, not a future chatbot add-on. An approved model, bank identity and role integration, authorized sources and tested mappings still need configuration. This static website includes no AI service and cannot perform real lookups.</p></details>
+          <details><summary>Can any bank system or stream connect automatically?</summary><p>No. Core banking, M-PESA, streaming feeds and file imports need suitable adapters, permissions, field mapping and validation. Connectivity depends on each source's supported interfaces; zero-code bank integration is not promised.</p></details>
+          <details><summary>Can the assistant check a payment directly with M-PESA?</summary><p>Where the bank has provider-approved access, an authorized tool can request Transaction Status using a receipt number or originator conversation ID. The result is asynchronous and becomes evidence for the matching engine. This is not unrestricted transaction search; a failed lookup is not proof that a payment does not exist.</p></details>
+          <details><summary>Can reconciliation run in real time, including all history?</summary><p>Near-real-time is possible when both M-PESA and banking sources provide timely events. An overnight bank file still limits complete reconciliation to its arrival. Status checks can also be delayed. Show pending states and source freshness, measure actual latency, and distinguish payment completion from settlement. Historical coverage depends on approved sources; unrestricted history is not promised.</p></details>
+          <details><summary>Can AI prepare a posting for a human to approve?</summary><p>That is a proposed extension after the read-only pilot. A verified cause and bank-approved accounting rules can support a draft with debit/credit accounts, amount, references and evidence. A maker and separate checker review the exact version. A missing match alone does not justify a posting, and AI cannot invent ledger accounts or approve its own proposal.</p></details>
+          <details><summary>Can AI post entries, refund payments or move money?</summary><p>Not in the read-only pilot. A later, separately authorized workflow could submit human-approved entries through a bank-controlled core-banking API or controlled import file. It must prevent duplicate submissions, check for existing or in-flight postings, confirm the outcome and reconcile it. This is not unrestricted AI write access, and nothing in this demo executes a financial action.</p></details>
+          <details><summary>What would reports provide for an audit?</summary><p>Proposed reports show matched and unmatched records, differences, aging and investigation status, linked to source references, rule versions and review history. Each report must state its period, data coverage and gaps; it is not an audit opinion or a guarantee of completeness.</p></details>
+          <details><summary>Are the bank, merchant and integration models one product?</summary><p>No. The primary model serves a bank's internal reconciliation teams. A bank-branded merchant assistant is a separate possible offering. The earlier developer integration platform is another future option, with its own scope, controls and commercial case.</p></details>
+          <details><summary>How would banks pay, and what must the pilot prove?</summary><p>Pricing is not yet set. A bank-paid pilot or subscription with separately scoped integration is a hypothesis, not a quote. First establish a baseline for reconciliation time, exception backlog, coverage and operating cost, then measure improvement before agreeing fees or outcome-based terms.</p></details>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <strong>A discussion document, not a product launch.</strong>
+        <p><a href="architecture.html">Product architecture: components, APIs we expose, APIs we consume and integration prerequisites.</a></p>
+        <p><a href="build.html">Build &amp; deployment: the AI-MCP operations tool, bank installation and delivery process.</a></p>
+        <p>Concept captured 20 November 2026. Bank Reconciliation is a working name only. This local guide has no analytics, sign-in or live bank or M-PESA connection. No reconciliation engine, AI model or financial action is executed here.</p>
+        <p>Reference points: <a href="https://developer.safaricom.co.ke/" target="_blank" rel="noopener noreferrer">Safaricom Daraja</a>, <a href="https://developer.safaricom.co.ke/apis/TransactionStatus" target="_blank" rel="noopener noreferrer">Transaction Status API</a> and <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol</a>. Provider access must be confirmed for each account; our proposed product features are not endorsements or guarantees of provider capability.</p>
+      </footer>
+      <noscript><p>This guide needs JavaScript to display its full chapters and example journeys. Enable JavaScript and reload; no external service is required.</p></noscript>
+    </main>
+  </div>
+</body>
+</html>

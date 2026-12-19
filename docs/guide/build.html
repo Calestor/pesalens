@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A proposed build and delivery process for a bank-controlled AI-MCP operations tool: product scope, deployment, integration kit, responsibilities and pilot acceptance gates.">
+  <title>Build &amp; Deployment | Bank Reconciliation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the build plan</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Back to the bank reconciliation guide">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy"><strong>Bank Reconciliation</strong><small>Build and deployment / proposed process</small></span>
+    </a>
+    <a class="button button-secondary" href="./">Back to guide</a>
+  </header>
+
+  <main class="architecture-page" id="main-content" tabindex="-1">
+    <nav class="product-page-nav" aria-label="Product pages">
+      <strong>Product pages</strong>
+      <a class="button button-secondary" href="./">Concept</a>
+      <a class="button button-secondary" href="architecture.html">Product architecture</a>
+      <a class="button button-primary" href="build.html" aria-current="page">Build &amp; deployment</a>
+      <a class="button button-secondary" href="install.html">Install &amp; run</a>
+      <a class="button button-secondary" href="diagram.html">Technical diagram</a>
+      <a class="button button-secondary" href="requirements.html">Requirements &amp; investment</a>
+      <a class="button button-secondary" href="demo.html">Demo &amp; pilot</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/">PesaLens local sandbox</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#chat">Investigation chat</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#imports">Imports</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#dashboard">Operations dashboard</a>
+    </nav>
+    <section id="overview" aria-labelledby="build-title">
+      <p class="eyebrow">FROM CONCEPT TO A BANK OPERATIONS TOOL</p>
+      <h1 id="build-title">Build &amp; deployment</h1>
+      <p class="prose"><strong>Installing the software that exists today?</strong> Follow the <a href="install.html">PesaLens technical handoff and install-and-run guide</a>. The page below describes the broader proposed bank delivery process, not a production installer or an SDK already available to download.</p>
+      <p class="section-summary">Build an AI-assisted operations workspace that banks can deploy in an approved environment and integrate through documented contracts. Start with payment investigation and reconciliation, prove the result, then expand deliberately.</p>
+      <aside class="callout callout-info"><strong>A delivery approach, not a production installation</strong><p>The synthetic-only PesaLens sandbox runs locally with Python/FastAPI, TypeScript/React and SQLite, versioned APIs and an official-SDK MCP bridge. Provider-independent chat now connects to Gemini Flash-Lite for narrowly verified synthetic demo investigations, using an owner-confirmed billing-disabled Free-tier project. Live bank/provider integration, bank SSO and a production installer are not built. Production hosting, licensing and acceptance criteria still need agreement with a pilot bank. See <a href="architecture.html#implemented-api">implemented APIs and MCP tools</a> for the current boundary.</p></aside>
+      <nav class="architecture-nav hero-actions" aria-label="Build plan topics">
+        <a class="button button-secondary" href="demo.html">Operations demo &amp; pilot</a>
+        <a class="button button-secondary" href="requirements.html">Requirements &amp; investment</a>
+        <a class="button button-secondary" href="diagram.html">Technical component diagram</a>
+        <a class="button button-primary" href="#product">The operations tool</a>
+        <a class="button button-secondary" href="#deployment">Inside the bank</a>
+        <a class="button button-secondary" href="#build-process">Build process</a>
+        <a class="button button-secondary" href="#integration-kit">Bank integration kit</a>
+        <a class="button button-secondary" href="#ownership">Responsibilities</a>
+        <a class="button button-secondary" href="#acceptance">Pilot acceptance</a>
+        <a class="button button-secondary" href="#commercial">Software and licensing</a>
+        <a class="button button-secondary" href="architecture.html">Product architecture</a>
+      </nav>
+      <p class="demo-disclaimer">On smaller screens, scroll tables sideways to read all columns. Table regions are keyboard-focusable.</p>
+    </section>
+
+    <section class="content-section" id="product" aria-labelledby="product-title">
+      <p class="eyebrow">OPERATIONS MADE EASIER WITH AI + MCP</p>
+      <h2 id="product-title">One workspace, not a chatbot beside a spreadsheet</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>For contact-centre employees</h3><p>After caller verification, ask about a payment naturally. Find permitted records, confirm the candidate, check provider status where allowed and receive evidence-backed findings in chat. Review a customer response or escalation draft.</p></article>
+        <article class="info-card"><h3>For operations and finance</h3><p>See rule-based matches and exceptions, inspect the source evidence, assign investigations and generate reproducible reports. Use the same case history as customer service instead of rebuilding the investigation.</p></article>
+        <article class="info-card"><h3>For bank technology teams</h3><p>Install a versioned release, connect approved sources, map identities and accounts, configure the approved model and run integration tests. Staff use a browser; every employee does not install an MCP client or configure prompts.</p></article>
+        <article class="info-card"><h3>For control and audit teams</h3><p>Inspect permissions, source freshness, rule versions, tool calls and human decisions. Financial truth comes from evidence and approved rules. Any later posting proposal stays behind separate maker-checker and execution controls.</p></article>
+      </div>
+      <div class="flow-diagram" aria-label="How AI-MCP supports an operations question">
+        <span class="flow-node">Employee asks</span><span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node">AI requests scoped MCP tools</span><span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node">Adapters retrieve evidence</span><span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node">Rules establish findings</span><span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node">Employee reviews answer or action</span>
+      </div>
+      <p class="prose">AI-ready from the first supported workflow means built-in chat, typed tools, evidence references, clarification, visible progress and safe failures. It does not mean unrestricted access or an AI call for every transaction. Reconciliation and normal search must remain usable when the model is unavailable, with the outage clearly shown.</p>
+    </section>
+
+    <section class="content-section" id="deployment" aria-labelledby="deployment-title">
+      <p class="eyebrow">BANK-CONTROLLED BY DESIGN</p>
+      <h2 id="deployment-title">Deliver software into an approved environment</h2>
+      <p class="section-summary">Our starting recommendation is a bank-controlled deployment. That may be the bank data centre, private cloud or another explicitly approved environment, not necessarily a physical server on its premises.</p>
+      <div class="table-wrap" role="region" aria-label="Deployment components and data boundaries" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Proposed placement</th><th scope="col">Condition</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Web workspace, API, MCP and workers</th><td>Run inside the bank-approved environment.</td><td>Use bank SSO, scoped access and approved network routes. No unrestricted vendor access.</td></tr>
+            <tr><th scope="row">Evidence, databases, indexes and audit</th><td>Store under bank control, including backups and recovery copies.</td><td>Apply encryption, key management, retention, access controls and tested restoration.</td></tr>
+            <tr><th scope="row">AI inference and any embeddings</th><td>Use a locally hosted model if data cannot leave, or a separately approved model endpoint.</td><td>Approve model licences, capacity, data location, logging and retention. Internal application hosting alone does not make an external model acceptable.</td></tr>
+            <tr><th scope="row">M-PESA and bank connections</th><td>Use bank-owned credentials and approved gateways, middleware or callback relays.</td><td>Confirm permissions, connectivity and result routing. Internal hosting does not make M-PESA connectivity available in an air-gapped network.</td></tr>
+            <tr><th scope="row">Updates, support and diagnostics</th><td>Use bank-approved release and support channels.</td><td>No automatic production-data upload, model training or outbound telemetry. Support bundles must be reviewed and redacted.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="callout callout-warning"><strong>No hidden data boundary</strong><p>Prompts, model responses, embeddings, traces, crash reports, backups and support exports can all contain sensitive information. The bank must approve every destination. A strictly internal configuration needs a suitable local model and locally available dependencies, while external payment connectivity still requires an approved route.</p></aside>
+      <p class="prose">Package versioned container images, configuration templates, database migrations, health checks and installation/runbooks. Provide signed releases, dependency inventories and an approved update procedure. Choose the simplest supported runtime with the bank; do not make Kubernetes mandatory without a reason. Benchmark model and worker capacity before specifying hardware or promising latency.</p>
+    </section>
+
+    <section class="content-section" id="build-process" aria-labelledby="process-title">
+      <p class="eyebrow">PHASED DELIVERY WITH EVIDENCE AT EACH GATE</p>
+      <h2 id="process-title">The process we take</h2>
+      <p class="prose">The guided PesaLens sandbox implements a local backend and SQLite database, investigation workspace, real matching rules, evidence-linked drafts/reports and presenter controls for a delayed bank record and reset. <a href="http://127.0.0.1:4187/">Open the local sandbox</a>. See <a href="demo.html#interactive-sandbox">how the interactive demo works</a> for the full acceptance story, and the <a href="demo.html">operations demo and pilot plan</a> for feature status. Gemini Flash-Lite is connected for approved synthetic Free-tier tests; comprehensive live-model acceptance remains pending. Paid usage is not authorized. A hosted client URL and PostgreSQL migration are later work, not prerequisites for this laptop demo.</p>
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>Discover one operational problem</h3><p>Work with one bank sponsor, contact-centre team and operations owner. Observe the current missing-payment investigation, identify source owners and record baseline investigation time, exception age and reporting effort. Agree a narrow B2C or C2B scope and pilot buying process.</p><p><strong>Exit evidence:</strong> named owners, a documented workflow and measurable acceptance criteria.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>Agree contracts and security boundaries</h3><p>Obtain source specifications and approved samples. Define identity and verified caller context, references, statuses, fees, timing windows and completeness. Agree hosting, model data handling, retention, callback routing and network access before using production data.</p><p><strong>Exit evidence:</strong> approved integration contracts, data mapping and deployment/security plan.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">03</span><div><h3>Build the platform and evidence pipeline</h3><p>Use a modular backend with background workers, a relational record/case store, encrypted original-evidence storage and durable job/event processing. Implement authorization, ingestion, duplicate handling, reference mapping, deterministic rules, source watermarks and audit. Build against synthetic records first.</p><p><strong>Exit evidence:</strong> reproducible cases and reports with traceable original evidence, including delayed and conflicting records.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">04</span><div><h3>Build AI chat alongside the first workflow</h3><p>Implement the browser workspace and a bank-approved model adapter. Expose typed MCP tools for payment search, case retrieval, authorized status requests, escalation drafts and reports. Reuse backend permissions and services. Show citations, clarification and pending/error states; do not let prompts determine access.</p><p><strong>Exit evidence:</strong> a complete missing-payment conversation on test data, including ambiguous, denied and unavailable-source cases.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">05</span><div><h3>Package and test bank-led installation</h3><p>Deliver the integration kit, release artifacts and a synthetic sandbox. Have a bank technical team follow the documentation, configure SSO and build or configure its connector. Validate schemas, mappings, deployment permissions, upgrades, backup restoration and visible failure handling.</p><p><strong>Exit evidence:</strong> a repeatable installation and a connector passing conformance tests, not a one-off developer demonstration.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">06</span><div><h3>Run a limited read-only pilot</h3><p>Validate on authorized historical samples, then introduce approved live sources in shadow operation. Compare results with bank-reviewed outcomes. Measure actual data freshness, query latency, investigation effort and grounded answer quality. Train staff and agree escalation and support procedures before operational reliance.</p><p><strong>Exit evidence:</strong> bank sign-off against the agreed criteria, with known limitations and recovery procedures documented.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">07</span><div><h3>Expand only after proof and approval</h3><p>Add accounts, channels, case workflows and deeper CRM integration based on measured value. Draft corrective postings and any submission capability need separate approval, bank accounting rules, exact-version maker-checker review and duplicate-safe outcome tracking. Do not silently turn a read-only pilot into a financial write system.</p><p><strong>Exit evidence:</strong> a separately approved scope and tested controls for each extension.</p></div></li>
+      </ol>
+      <aside class="callout callout-info"><strong>Technology is a choice, not the product promise</strong><p>The first local demo uses a TypeScript/React UI, Python/FastAPI and SQLite. The production recommendation adds PostgreSQL, encrypted evidence storage and durable event/job infrastructure, with migration and validation required. Keep model providers behind an adapter and publish versioned API/tool schemas. Production components and deployment choices are not installed or approved merely because the local demo works.</p></aside>
+    </section>
+
+    <section class="content-section" id="integration-kit" aria-labelledby="kit-title">
+      <p class="eyebrow">ENABLE BANK TEAMS TO CONNECT THEIR OWN SYSTEMS</p>
+      <h2 id="kit-title">Ship an integration kit, not undocumented code</h2>
+      <div class="table-wrap" role="region" aria-label="Bank self-integration deliverables" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Deliverable</th><th scope="col">What the bank team can do</th><th scope="col">Boundary</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Versioned API and event specifications</th><td>Integrate a CRM or internal application using OpenAPI contracts, event schemas, examples and explicit error states.</td><td>Our API does not create missing capabilities in core banking. See the architecture catalogue for API direction and ownership.</td></tr>
+            <tr><th scope="row">Connector SDK and reference adapters</th><td>Map a supported bank API, stream or controlled file to our canonical payment, posting and source-coverage schemas.</td><td>Mappings require domain review. Files can support a pilot but cannot provide live evidence before delivery.</td></tr>
+            <tr><th scope="row">MCP tool contracts and examples</th><td>Understand how our built-in assistant accesses authorized services. An approved external client could integrate separately.</td><td>The bank does not need to build an MCP server or give every employee an MCP client.</td></tr>
+            <tr><th scope="row">Synthetic sandbox and conformance tests</th><td>Test duplicate events, late records, mismatched amounts, pending status results, denied access and invalid payloads without customer data.</td><td>Passing a sandbox does not establish production authorization or reconciliation correctness on bank records.</td></tr>
+            <tr><th scope="row">Installation and operations package</th><td>Deploy reviewed releases, configure secrets and roles, monitor jobs, investigate failures, back up data and apply controlled updates.</td><td>Document supported runtimes, resource requirements, migration recovery and responsibilities. No hard-coded secrets or unrestricted support access.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">The goal is repeatable integration with clear tests, not a universal zero-code connector. Start by documenting one supported integration well, then generalize the contracts after a real second use case. Source account authorization and bank security approval remain mandatory even when the bank writes the connector itself.</p>
+    </section>
+
+    <section class="content-section" id="ownership" aria-labelledby="ownership-title">
+      <p class="eyebrow">AGREE THE OPERATING MODEL</p>
+      <h2 id="ownership-title">Who builds, operates and approves?</h2>
+      <div class="table-wrap" role="region" aria-label="Vendor bank and shared responsibilities" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Our product team</th><th scope="col">Bank teams</th><th scope="col">Agree together</th></tr></thead>
+          <tbody>
+            <tr><td>Build and maintain the product, documented contracts, supported adapters, AI safeguards, release artifacts and fixes.</td><td>Authorize sources, own credentials, verify callers, approve mappings and accounting rules, and control staff access and financial actions.</td><td>Deployment, model choice, retention, availability targets, incident escalation and acceptance criteria.</td></tr>
+            <tr><td>Provide installation guidance, diagnostics and support within the agreed access boundaries.</td><td>Operate infrastructure in a self-managed deployment, or explicitly delegate defined tasks under approved controls.</td><td>Backups, monitoring, recovery, upgrades and which team responds to each failure. Internal installation does not remove operational work.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">Prefer a bank-controlled first deployment unless the pilot bank approves a different model. Managed private hosting or a hosted service with a bank-side connector can be considered later, with explicit data-flow approval. Do not build and support every deployment model before validating demand.</p>
+    </section>
+
+    <section class="content-section" id="acceptance" aria-labelledby="acceptance-title">
+      <p class="eyebrow">WHEN THE TOOL IS READY FOR USE</p>
+      <h2 id="acceptance-title">Prove usefulness, controls and recoverability</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>Evidence and accounting correctness</h3><p>Bank-reviewed cases reproduce expected results. Acknowledgement, completion, posting and settlement remain distinct. Reports disclose coverage and rule versions; missing data never becomes invented financial certainty.</p></article>
+        <article class="info-card"><h3>AI and access safety</h3><p>Test ambiguous searches, unauthorized customer requests, malicious retrieved text and unsupported explanations. Answers cite permitted evidence. The backend rejects denied operations, and AI outages are explicit.</p></article>
+        <article class="info-card"><h3>Operational resilience</h3><p>Test late and out-of-order events, duplicate delivery, timeouts, worker restarts and source outages. Demonstrate monitoring, replay controls, restoration and versioned updates without losing case history.</p></article>
+        <article class="info-card"><h3>Measured business value</h3><p>Compare investigation time, exception age, reporting effort and staff usability with the agreed baseline. Set thresholds with the bank; there are no promised savings, matching rates or real-time service guarantees yet.</p></article>
+      </div>
+    </section>
+
+    <section class="content-section" id="commercial" aria-labelledby="commercial-title">
+      <p class="eyebrow">A PRODUCT BANKS CAN LICENSE AND INTEGRATE</p>
+      <h2 id="commercial-title">Documented does not have to mean open source</h2>
+      <p class="prose">Our recommendation is a commercially licensed platform with documented integration interfaces. A bank can operate its licensed installation and build connectors without requiring the entire platform to be open source. SDKs and sample adapters could be published under an intentionally selected licence; that decision is not made yet.</p>
+      <p class="prose">Possible revenue is a software licence or subscription, maintenance and support, with implementation services separately scoped. Self-hosting does not prevent recurring revenue, but the terms and value must be validated. Pricing, support commitments, licence enforcement and any offline activation process need agreement; do not assume production data must leave the bank for licensing.</p>
+      <aside class="callout callout-warning"><strong>Internal deployment is not automatic compliance</strong><p>Security, legal, regulatory, procurement and operational approvals remain the bank-specific gates. The next concrete step is to secure a pilot sponsor and validate the workflow and source access, not claim that a packaged chatbot is ready for production banking.</p></aside>
+      <div class="hero-actions">
+        <a class="button button-primary" href="architecture.html">Review the product architecture</a>
+        <a class="button button-secondary" href="./#experience">Review the workflow examples</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <strong>A build and delivery proposal, not a software release.</strong>
+      <p>This static page collects no data and runs no AI, API request or financial action. The proposed platform, connectors and deployment packages still need implementation and validation.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -2,7 +2,15 @@
 
 **This is source-delivered, synthetic-data demonstration software, not a production bank installation.** There is no downloadable PesaLens SDK, packaged installer, container/Kubernetes deployment, bank connector or production SSO. Install the engine once on a local evaluation machine; staff use its browser workspace. A bank application can call its versioned HTTP APIs without installing the engine in every client. MCP is an optional AI-host integration, not a prerequisite for deterministic reconciliation.
 
-The companion product guide has an **Install & run** page (`install.html`). This README is the self-contained source handoff/runbook: it works without that separate guide or the original developer's filesystem.
+The companion product guide is included in [`docs/guide/`](docs/guide/), with an [**Install & run** page](docs/guide/install.html), architecture, requirements, diagrams and the POC checklist. This README remains the self-contained source handoff/runbook.
+
+To view the complete guide locally, run from the repository root:
+
+```sh
+python3 -m http.server 4186 --bind 127.0.0.1 --directory docs/guide
+```
+
+Open <http://127.0.0.1:4186/install.html>. If the existing guide already occupies port 4186, use it instead of starting a duplicate. Guide links to the application assume its separate local server on port 4187. Publishing these HTML files to GitHub does not deploy either the guide or the application.
 
 ## 1. What runs where
 

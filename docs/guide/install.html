@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Bank technical handoff for PesaLens: source installation, component placement, local startup, HTTP and optional MCP integration, private configuration and production readiness boundaries.">
+  <title>Install &amp; Run | PesaLens Technical Handoff</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to installation instructions</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Back to the bank reconciliation guide">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy"><strong>Bank Reconciliation</strong><small>PesaLens / technical installation handoff</small></span>
+    </a>
+    <a class="button button-secondary" href="./">Back to guide</a>
+  </header>
+
+  <main class="architecture-page installation-page" id="main-content" tabindex="-1">
+    <nav class="product-page-nav" aria-label="Product pages">
+      <strong>Product pages</strong>
+      <a class="button button-secondary" href="./">Concept</a>
+      <a class="button button-secondary" href="architecture.html">Product architecture</a>
+      <a class="button button-secondary" href="build.html">Build &amp; deployment</a>
+      <a class="button button-primary" href="install.html" aria-current="page">Install &amp; run</a>
+      <a class="button button-secondary" href="diagram.html">Technical diagram</a>
+      <a class="button button-secondary" href="requirements.html">Requirements &amp; investment</a>
+      <a class="button button-secondary" href="demo.html">Demo &amp; pilot</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/">PesaLens local sandbox</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#chat">Investigation chat</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#imports">Imports</a>
+      <a class="button button-secondary" href="http://127.0.0.1:4187/#dashboard">Operations dashboard</a>
+    </nav>
+
+    <section id="overview" aria-labelledby="install-title">
+      <p class="eyebrow">FOR THE BANK ENGINEER RECEIVING THE SOFTWARE</p>
+      <h1 id="install-title">What do I install,<br>and where does it run?</h1>
+      <p class="section-summary">Install the PesaLens application from reviewed source on one local evaluation machine. It runs a Python backend, a built browser workspace and a SQLite demo database. Staff open a browser. Your own applications can call its HTTP APIs; optional AI hosts can use its MCP bridge.</p>
+      <aside class="callout callout-warning"><strong>No separate “PesaLens SDK” download. No production installer yet.</strong><p>This handoff describes the current 0.3.0 synthetic-only source deployment, not a finished bank rollout. There is no packaged SDK, Docker/Kubernetes deployment, production SSO or bank connector. Keep it on <code>127.0.0.1</code>. Do not expose it through a public hostname, tunnel, ngrok or <code>0.0.0.0</code>, and do not load real bank/customer data.</p></aside>
+      <nav class="architecture-nav hero-actions" aria-label="Installation topics">
+        <a class="button button-primary" href="#placement">Where it sits</a>
+        <a class="button button-secondary" href="#handoff">What to receive</a>
+        <a class="button button-secondary" href="#prerequisites">Prerequisites</a>
+        <a class="button button-secondary" href="#install">Install &amp; verify</a>
+        <a class="button button-secondary" href="#integration">HTTP &amp; MCP</a>
+        <a class="button button-secondary" href="#model">Optional AI</a>
+        <a class="button button-secondary" href="#operations">Operate &amp; preserve data</a>
+        <a class="button button-secondary" href="#validation">Tests &amp; troubleshooting</a>
+        <a class="button button-secondary" href="#bank-gates">Before bank deployment</a>
+      </nav>
+      <p class="demo-disclaimer">Commands target a new recipient installation, not the existing presenter instance. The source package includes a self-contained <code>pesalens/README.md</code> with the complete operations/API reference; no original developer-machine path is needed. Tables and command blocks scroll horizontally with keyboard focus.</p>
+    </section>
+
+    <section class="content-section" id="placement" aria-labelledby="placement-title">
+      <p class="eyebrow">CURRENT COMPONENT PLACEMENT</p>
+      <h2 id="placement-title">One engine; browser and API clients around it</h2>
+      <div class="flow-diagram" aria-label="Current local deterministic data flow">
+        <span class="flow-node"><strong>Browser / API client</strong><small>On the evaluation machine</small></span>
+        <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node"><strong>FastAPI :4187</strong><small>Built React UI + scoped APIs + matching rules</small></span>
+        <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="flow-node"><strong>SQLite</strong><small>Fictional evidence, findings, casework, reports, audit and chat</small></span>
+      </div>
+      <div class="card-grid">
+        <article class="info-card"><h3>Core path: no AI required</h3><p>Python/FastAPI serves <code>frontend/dist</code>, built from React/TypeScript with Vite. Deterministic rules reconcile five synthetic incoming C2B cases. No separate frontend development server, model runtime or database server is needed.</p></article>
+        <article class="info-card"><h3>Optional chat path</h3><p>The backend launches <code>mcp/dist/src/chat.js</code> under Node. It talks to an approved model and a stdio MCP server, <code>mcp/dist/src/index.js</code>, which calls the authoritative versioned HTTP APIs. Credentials and account scope come from server configuration, not the prompt.</p></article>
+        <article class="info-card"><h3>Optional bank application client</h3><p>A prototype CRM/integration can call the OpenAPI-described HTTP API without embedding or installing the whole engine in each client. An approved external MCP host can launch the bridge instead. MCP is not required for deterministic reconciliation.</p></article>
+        <article class="info-card"><h3>Bank-target architecture: future work</h3><p>A bank-approved browser/CRM would reach an identity/TLS gateway, scoped application, approved evidence/database and authorized bank/provider adapters. Production identity, connectors, hardened hosting and recovery must be built and accepted. This diagram is not a production deployment recipe.</p></article>
+      </div>
+      <aside class="callout callout-info"><strong>A match is not settlement; missing evidence is not missing money.</strong><p>Current functions include stored evidence/search, rule-based findings, escalation drafts, report snapshots, operational case management, preview-first synthetic CSV imports and optional read-only chat. No live M-PESA/bank connection, payment initiation or ledger write is approved or implemented. Resolving a case requires a reason but does not change its accounting finding or source evidence. Demo staff labels are not real employee identities.</p></aside>
+    </section>
+
+    <section class="content-section" id="handoff" aria-labelledby="handoff-title">
+      <p class="eyebrow">THE DELIVERY PACKAGE</p>
+      <h2 id="handoff-title">Give the engineer reviewed source, not your working data folder</h2>
+      <div class="card-grid">
+        <article class="info-card"><h3>Include</h3><p>The <code>backend/</code> source and synthetic fixtures, pinned <code>requirements.lock</code>, disabled model example, <code>frontend/</code> and <code>mcp/</code> source and npm lockfiles, <code>Makefile</code>, <code>.gitignore</code>, source <code>README.md</code> and optional <code>setup-gemini.command</code>. Preserve the directory layout and identify the reviewed version. Agree licence/distribution terms separately.</p></article>
+        <article class="info-card"><h3>Exclude</h3><p>The existing <code>data/</code>, private keys/configuration/credentials, <code>.env</code>, real records, saved chats, exports, logs and support artifacts. Also exclude <code>.venv/</code>, <code>node_modules/</code>, build <code>dist/</code>, caches and test output. Review the actual archive: ignore rules do not sanitize a source handoff. The recipient generates new credentials and rebuilds.</p></article>
+      </div>
+      <p class="prose">SQLite is a laptop-demo choice, not a production database recommendation. PostgreSQL migration is not built; changing a database URL does not enable it. There are no signed release artifacts, capacity guarantees or automated production backups in this package.</p>
+    </section>
+
+    <section class="content-section" id="prerequisites" aria-labelledby="prerequisites-title">
+      <p class="eyebrow">BEFORE RUNNING COMMANDS</p>
+      <h2 id="prerequisites-title">Use a controlled evaluation machine</h2>
+      <div class="table-wrap" role="region" aria-label="Runtime prerequisites and validation limits" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Prerequisite</th><th scope="col">Current evidence / fresh-machine guidance</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Python, venv and pip</th><td>Validated locally: Python 3.9.6 on Intel macOS 13; Ruff targets Python 3.9. There is no declared Python support matrix. Python 3.11/3.12 is a reasonable fresh-machine evaluation choice, not a clean-machine certification for this release.</td></tr>
+            <tr><th scope="row">Node and npm</th><td>MCP declares Node <code>&gt;=20</code>. Local Node 20.18.0 worked, but a nested frontend lint dependency requires <code>^20.19.0 || ^22.13.0 || &gt;=24</code>. Prefer an organization-approved Node 22 release at least 22.13 for a new evaluation, then validate the locks. Do not upgrade a working presenter's global runtime for this handoff.</td></tr>
+            <tr><th scope="row">Shell, Make, browser and dependency access</th><td>Commands use a POSIX shell and Make; no native Windows installer or broad OS certification exists. Setup downloads pinned Python/npm packages. An air-gapped dependency bundle is not supplied. No Docker, Kubernetes, PostgreSQL or model server installation is needed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="install" aria-labelledby="steps-title">
+      <p class="eyebrow">NEW RECIPIENT INSTALLATION</p>
+      <h2 id="steps-title">Extract → install dependencies → build → create credentials → run</h2>
+      <p class="prose">Open an interactive Terminal in the parent of the extracted <code>pesalens</code> directory. Use a normal, non-administrator account. These commands do not configure a model or enable external inference.</p>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Clean local installation commands"><code>cd pesalens
+python3 --version
+node --version
+npm --version
+make --version
+make setup
+make build
+make credentials
+make serve</code></pre>
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">01</span><div><h3>Dependencies stay local to the source</h3><p><code>make setup</code> creates <code>.venv</code>, installs <code>backend/requirements.lock</code> and runs <code>npm ci</code> in frontend and MCP. It does not install system runtimes.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">02</span><div><h3>Build the deliverables and generate new identities</h3><p><code>make build</code> compiles frontend and MCP/chat assets. <code>make credentials</code> writes owner-only <code>data/integration-clients.json</code> without printing token values. It refuses to overwrite an existing file; never copy the developer's credentials.</p></div></li>
+        <li><span class="step-number" aria-hidden="true">03</span><div><h3>Leave the server Terminal open</h3><p><code>make serve</code> runs Uvicorn from <code>backend/</code> on <code>127.0.0.1:4187</code>, serving the built UI. First startup creates SQLite and seeds a demo run; repeat startup preserves existing data. The model stays disabled when private configuration is absent.</p></div></li>
+      </ol>
+      <h3>Verify without asking a model</h3>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Nonmutating health and contract checks"><code>curl -fsS http://127.0.0.1:4187/api/health
+curl -fsS http://127.0.0.1:4187/openapi.json -o /dev/null</code></pre>
+      <p class="prose">Expect <code>status: "ok"</code>, <code>mode: "synthetic-demo"</code> and, for a model-free installation, <code>ai_enabled: false</code>. Ready/configured does not prove provider connectivity. <code>/api/integrations</code> distinguishes configuration from a successful chat connection. This health response is not a production acceptance test.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="http://127.0.0.1:4187/">Open local workspace</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/docs">Open API explorer</a>
+        <a class="button button-secondary" href="http://127.0.0.1:4187/openapi.json">OpenAPI JSON</a>
+      </div>
+      <p class="prose">Search <code>DEMO0000001</code> for pending bank evidence and <code>DEMO0000003</code> for conflicting evidence. Inspect originals and findings without chat. Casework supports status, notes and demo assignment. Presenter delayed-evidence/reset controls mutate data: use only on an approved disposable demonstration, not for troubleshooting. The API explorer may load Swagger assets externally; the JSON contract is local. <code>make openapi</code> also exports <code>backend/integration-openapi.json</code>.</p>
+    </section>
+
+    <section class="content-section" id="integration" aria-labelledby="integration-title">
+      <p class="eyebrow">TWO INTEGRATION OPTIONS</p>
+      <h2 id="integration-title">HTTP for applications; optional MCP for AI hosts</h2>
+      <h3>Versioned API</h3>
+      <p class="prose">Use <code>/v1/capabilities</code>, <code>POST /v1/payments/search</code>, case/evidence GETs, synthetic ingestion, escalation drafts, report snapshots and chat/history contracts. Casework uses <code>GET/POST /v1/cases/{receipt}/workflow</code> and <code>POST /v1/cases/{receipt}/notes</code>. Exact payloads and errors are in OpenAPI. <code>/api/*</code> is the local browser surface, not the bank integration contract.</p>
+      <div class="table-wrap" role="region" aria-label="Generated demo service profiles" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Profile</th><th scope="col">Authority</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>assistant</code></th><td>Read payments/cases, draft escalation, create/read own reports; all demo accounts. No ingestion or case-management writes.</td></tr>
+            <tr><th scope="row"><code>connector</code></th><td>Synthetic JSON ingestion and CSV import preview/history/commit/templates, through <code>evidence:write</code>.</td></tr>
+            <tr><th scope="row"><code>limited-reader</code></th><td>Read payments/cases and create/read own reports for <code>DEMO-001</code> only.</td></tr>
+            <tr><th scope="row"><code>case-manager</code></th><td>Read payments/cases plus <code>cases:manage</code> on all demo accounts.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">These are demo service identities, not employee SSO. The browser has broad local access; <code>X-PesaLens-Demo: synthetic-only</code> on browser mutations is a demo boundary, not bank authentication. Browser casework uses <code>/api/case-management/{receipt}</code>. Notes attribute the service profile; <code>DEMO-OPS-*</code> assignees are labels.</p>
+      <p class="prose">Workflow writes require <code>cases:manage</code>, an <code>Idempotency-Key</code>, current <code>run_id</code> and <code>expected_version</code>. Notes require a key/current run and nonblank note. Resolve requires a reason and does not alter accounting evidence. Identical write/key replays return the original result; stale state or conflicting key reuse can return 409. Reload and review rather than blind overwrite. The source README includes a hidden-prompt bearer-token HTTP example; no token belongs in a URL, source file, chat or shared transcript.</p>
+      <h3 id="csv-imports">Implemented: preview-first bulk CSV imports</h3>
+      <p class="prose">Open <a href="http://127.0.0.1:4187/#imports">Imports</a> on your recipient's synthetic instance. Download the <a href="http://127.0.0.1:4187/api/imports/templates/c2b.csv">C2B CSV template</a> or <a href="http://127.0.0.1:4187/api/imports/templates/bank.csv">fictional bank-posting CSV template</a>; each includes one example row. Use exactly its field names, without extra, missing or duplicate headers. Accepts UTF-8 without NUL characters, at most <strong>32 KiB (32,768 bytes) / 100 data rows</strong>, with at least one data row. This is not an arbitrary bank export connector.</p>
+      <ol class="handoff-list">
+        <li><strong>Preview and inspect:</strong> original CSV text, SHA-256 hash and batch result are persisted, but no evidence is ingested. Correct invalid rows/conflicts and preview again before committing.</li>
+        <li><strong>Commit explicitly:</strong> the full file is revalidated against current evidence in one SQLite transaction. Identical within-file or stored source-ID/payload replays are skipped; conflicting payloads block all rows. No partial import, external payment or real bank posting is performed.</li>
+        <li><strong>Reopen history after refresh:</strong> the 20 most recent current-run batches are listed for the same owner and exact permission/account scope. Detail and commit also enforce owner, scope and run checks.</li>
+      </ol>
+      <p class="prose">The existing connector profile is unchanged: no new installation step, dependency, profile or scope is required. Browser imports use that fixed profile. APIs are <code>GET /v1/imports</code>, <code>POST /v1/imports/preview</code>, <code>GET /v1/imports/{batch_id}</code>, <code>POST /v1/imports/{batch_id}/commit</code> and <code>GET /v1/imports/templates/{source}.csv</code> (<code>c2b</code> or <code>bank</code>), with local <code>/api/</code> equivalents. Preview body supplies <code>source</code>, <code>file_name</code> and <code>csv_text</code>; preview and commit each require an <code>Idempotency-Key</code>. Commit body is <code>{"run_id":"&lt;preview.run_id&gt;"}</code>. The source README documents exact headers and request details. Reset clears batches/original CSV text too.</p>
+      <h3>Optional MCP host configuration</h3>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Generate MCP host configuration"><code>make mcp-config</code></pre>
+      <p class="prose">This builds MCP and prints a host JSON configuration containing executable/credential-file paths, not token values. Copy the JSON object, not build log lines, into your approved host. Regenerate on the recipient machine and after moving source: its absolute paths are machine-specific. The host launches <code>mcp/dist/src/index.js</code> over stdio; no MCP network port is opened. Keep the backend running.</p>
+      <p class="prose">The official TypeScript MCP SDK split packages at 2.4.0 are already in the npm locks: <code>@modelcontextprotocol/server</code> and the development/test <code>@modelcontextprotocol/client</code>. There is no additional “PesaLens SDK” to install. The bridge fixes the selected service profile/account scope and accepts only a loopback <code>http://127.0.0.1:&lt;port&gt;</code> API origin.</p>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Twelve implemented MCP tools"><code>search_payments               get_reconciliation_case
+get_bank_posting_evidence     create_escalation_draft
+request_report                get_report
+get_case_workflow             update_case_workflow
+add_case_note                 preview_import
+get_import_batch              commit_import</code></pre>
+      <aside class="callout callout-info"><strong>Twelve registered tools; only three allowed in chat.</strong><p>Built-in investigation chat can only search payments, get a case and get bank-posting evidence. It cannot write casework, draft escalations, create reports or preview/commit imports through its model tool allowlist. An external import host must deliberately select connector authority and still faces backend permission/account checks. Do not widen the assistant profile to enable writes.</p></aside>
+    </section>
+
+    <section class="content-section" id="model" aria-labelledby="model-title">
+      <p class="eyebrow">OPTIONAL, NOT AN INSTALLATION REQUIREMENT</p>
+      <h2 id="model-title">Leave AI disabled until separately approved</h2>
+      <p class="prose">The provider-independent adapter uses OpenAI-compatible chat-completions/tool-calling semantics, including Gemini's compatibility endpoint. A different wire protocol may need another adapter; not every model is compatible. No local model runtime/weights are bundled. The disabled schema is <code>backend/model-config.example.json</code>.</p>
+      <p class="prose">Only after owner approval of synthetic external inference and independent confirmation of a Free-tier project with <strong>no billing attached</strong>, run <code>bash setup-gemini.command</code> in a private interactive Terminal. It asks for <code>FREE</code> confirmation and a hidden key, writes owner-only local configuration/key files, refuses overwrite and makes no inference call. Restart your own backend afterward. The helper currently selects <code>gemini-3.5-flash-lite</code>; availability/quota varies. Do not paste keys in chat/frontend/source or enable billing, paid fallback or automatic retries. Google's Free tier is synthetic-only here.</p>
+      <aside class="callout callout-warning"><strong>Live-model acceptance remains incomplete and paused.</strong><p>Some real synthetic Gemini questions succeeded, a later ambiguity check returned 503, and a limited-reader lookup was safely denied. No production accuracy/reliability promise follows. The current presenter run has reached its ten-attempt limit: do not reset, increase or bypass it or send questions for this handoff.</p></aside>
+      <p class="prose">Limits: ten saved attempts per run across clients including failed reserved attempts; one active question per backend process; four model calls and six tools per question. Whole turn 90 seconds; per-model 45 seconds; MCP calls/bridge HTTP 10 seconds; Python outer guard 110 seconds. New conversation, page refresh or restart does not reset the cap. No automatic retries, continuation or provider fallback.</p>
+    </section>
+
+    <section class="content-section" id="operations" aria-labelledby="operations-title">
+      <p class="eyebrow">RUNBOOK AND PERSISTENCE</p>
+      <h2 id="operations-title">Restart is not reset</h2>
+      <div class="table-wrap" role="region" aria-label="Local persistent paths and overrides" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Setting / artifact</th><th scope="col">Default and handling</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>PESALENS_DB</code></th><td>Source-root <code>data/demo.sqlite3</code>; a SQLite filesystem path, not a database URL.</td></tr>
+            <tr><th scope="row"><code>PESALENS_CLIENTS_FILE</code></th><td><code>data/integration-clients.json</code>, owner-only 0600; loaded at backend startup.</td></tr>
+            <tr><th scope="row"><code>PESALENS_MODEL_CONFIG</code></th><td><code>data/model-config.json</code>, owner-only 0600. Absent means disabled. Referenced <code>api_key_file</code> must also be owner-only; alternatively <code>api_key_env</code> names a backend-inherited environment variable.</td></tr>
+            <tr><th scope="row"><code>PESALENS_API_URL</code></th><td>MCP/chat backend origin; defaults to <code>http://127.0.0.1:4187</code>. Set it with the other overrides for an isolated instance on another port.</td></tr>
+            <tr><th scope="row">Built output</th><td><code>frontend/dist</code> and <code>mcp/dist</code>; rebuild after source changes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">Defaults are source-location-relative. Override paths and <code>api_key_file</code> are ordinary filesystem paths relative to the launching process, not automatically source-root-relative. Use absolute paths; Make starts the backend inside <code>backend/</code>, while an MCP host may start elsewhere. A quoted <code>~</code> is not expanded by these readers. The Gemini helper always writes source-root <code>data/</code>, regardless of overrides.</p>
+      <div class="card-grid">
+        <article class="info-card"><h3>Stop / start / restart</h3><p>Ctrl-C in your foreground server Terminal; wait for shutdown, then <code>make serve</code> with the same environment. Existing records, import batches, casework, report snapshots, audit, chat history and attempt count persist. Restart only clears the process-local model <code>connection_verified</code> indication. Do not send an extra model question just to turn it green.</p></article>
+        <article class="info-card"><h3>Offline demo snapshot</h3><p>No production backup automation exists. Stop the server and every writer, verify they exited, then preserve the database and any SQLite sidecars as one consistent stopped set in an access-controlled location. Do not copy a running database casually. Protect secrets separately and test restore only into an isolated compatible copy. No bank-grade RPO/RTO is validated.</p></article>
+        <article class="info-card"><h3>Reset destroys work</h3><p>Demo reset deletes source/evidence records, import batches/original CSV text, casework/notes, reports, chats/attempts, audit/history and idempotency records, then reseeds a new run. Do not reset or delete SQLite to fix configuration, preserve a cap bypass or prepare a screenshot. Presenter data must remain untouched.</p></article>
+        <article class="info-card"><h3>Upgrade deliberately</h3><p>Stop your own instance, take an offline snapshot, preserve private files and existing identities, review the release/locks, install changed dependencies and rebuild. Validate on a copied synthetic installation. There is no general migration/rollback framework or cross-version guarantee; restore matching source/data if needed.</p></article>
+      </div>
+      <h3>Older credential file missing case management?</h3>
+      <p class="prose">Use the additive helper, not credential regeneration. It adds a separate case-manager profile while preserving existing tokens/scopes and is a no-op if already present. Keep the assistant unchanged: chat history is tied to identity and scope. Stop only your own server first; restart after the change.</p>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Opt-in existing-installation case-manager upgrade"><code>cd backend
+../.venv/bin/python -m pesalens.access --enable-case-management
+cd ..
+make serve</code></pre>
+    </section>
+
+    <section class="content-section" id="validation" aria-labelledby="validation-title">
+      <p class="eyebrow">VERIFY WITHOUT DAMAGING THE PRESENTER</p>
+      <h2 id="validation-title">Keep destructive browser tests isolated</h2>
+      <p class="prose"><code>make check</code> builds MCP, runs backend pytest and Ruff lint/format checks, frontend lint/build and Node MCP/model tests. It does not run Playwright. Last recorded validation: 49 backend tests, 19 MCP/model tests and 15 Chrome browser tests, with lint/build/Ruff passing, on isolated synthetic instances without live reset or inference. This is not clean-machine installation validation or bank acceptance.</p>
+      <aside class="callout callout-warning"><strong>Do not run the browser suite against the live 4187 demo.</strong><p>Playwright resets and mutates its target. It uses installed Google Chrome, defaults to 4187 and does not start a server. The source README supplies the complete isolated-server sequence: use a new disposable data directory, separate <code>PESALENS_DB</code>, <code>PESALENS_CLIENTS_FILE</code> and disabled <code>PESALENS_MODEL_CONFIG</code>, plus <code>PESALENS_API_URL=http://127.0.0.1:4188</code>. Verify the separate health response says synthetic-demo and AI disabled before testing.</p></aside>
+      <pre class="command-block" tabindex="0" role="region" aria-label="Browser test command only after a separate synthetic test instance is prepared"><code># Only after preparing/verifying the separate disabled-model instance:
+cd frontend
+PESALENS_TEST_URL=http://127.0.0.1:4188 npm run test:e2e</code></pre>
+      <p class="prose">Backend tests isolate model configuration; browser/model tests use synthetic fixtures/interception. Do not point test instances at private provider settings. No model call or demo reset is needed to validate this documentation page.</p>
+      <div class="table-wrap" role="region" aria-label="Non-destructive troubleshooting" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Problem</th><th scope="col">Safe next step</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Missing/stale UI or chat bridge</th><td>Check built output and run <code>make build</code> on your recipient copy. Backend PATH must include Node. Deterministic search/evidence do not require a model.</td></tr>
+            <tr><th scope="row">Credential/configuration error</th><td>Check selected paths, ownership and mode 0600 without displaying values. Generate only fresh credentials or use the additive case-manager helper, then restart. Never overwrite identities as a quick fix.</td></tr>
+            <tr><th scope="row">401, 403 or workflow 409</th><td>Check profile/account scope; do not broaden access to pass a demo. On conflict, reload current workflow/run/version and review idempotency outcome.</td></tr>
+            <tr><th scope="row">Chat disabled, provider error or attempt cap</th><td>Inspect status/error code without exposing keys. Keep deterministic work available. Do not retry automatically, enable billing/fallback or reset a valued run.</td></tr>
+            <tr><th scope="row">Port occupied / npm engine warning</th><td>Leave existing services and global runtimes untouched. Use an isolated loopback port and matching API origin, or a fresh approved runtime environment satisfying the declared/nested engines. Do not alter locks casually.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="bank-gates" aria-labelledby="bank-gates-title">
+      <p class="eyebrow">NOT ENABLED BY THE LOCAL INSTALL COMMANDS</p>
+      <h2 id="bank-gates-title">Before a bank can operate this for real</h2>
+      <ul class="handoff-list">
+        <li><strong>Deployment and release:</strong> agreed OS/runtime support, signed reviewed release/dependency inventory/licensing, packaging, security acceptance and capacity/load testing.</li>
+        <li><strong>Identity and network:</strong> TLS, employee SSO, bank roles/account entitlements, verified caller context, segmentation, approved egress, secrets/key management and restricted support access.</li>
+        <li><strong>Evidence and accounting:</strong> authorized bank/provider connectors, source ownership/freshness, durable ingestion/replay, validated mappings and bank-approved reconciliation rules. Matching and settlement require distinct acceptance.</li>
+        <li><strong>Data and operations:</strong> approved production database with implemented migrations, encryption, immutable audit/retention, monitoring/alerts, tested backups/restoration, HA/DR and incident response. SQLite is not a production-suitability claim.</li>
+        <li><strong>AI:</strong> data residency/privacy approval, approved model protocol, grounded-answer/access-denial acceptance, quota/cost controls and no paid fallback. Financial writes require separate maker-checker design and approval; none is implemented.</li>
+      </ul>
+      <div class="card-grid">
+        <article class="info-card"><h3>Product team owns</h3><p>Reviewed source and contracts, accurate limits, missing-control implementation, reproducible fixes and agreed update/support/licensing terms.</p></article>
+        <article class="info-card"><h3>Bank teams own</h3><p>Hosting/security/identity/source-system approvals, data and accounting interpretation, infrastructure operations and named incident/recovery owners.</p></article>
+      </div>
+      <p class="prose"><strong>Agree jointly:</strong> one evaluation flow; where records, prompts and backups may reside; who authorizes each source and staff scope; who runs updates/restoration; measurable correctness, freshness, latency and concurrency thresholds; support responsibilities; and a signed go/no-go gate before real data. A successful laptop startup is not bank approval.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="architecture.html#implemented-api">Implemented API boundaries</a>
+        <a class="button button-secondary" href="build.html">Longer-term delivery plan</a>
+        <a class="button button-secondary" href="demo.html">Demo &amp; pilot plan</a>
+      </div>
+    </section>
+
+    <footer class="site-footer"><strong>Technical handoff for a local synthetic demonstration.</strong><p>This static documentation page makes no API or model calls and runs no installation/reset actions. Commands were checked against current source; fresh-machine and production deployment acceptance remain outstanding. Keep the source README with every source handoff.</p></footer>
+  </main>
+</body>
+</html>
