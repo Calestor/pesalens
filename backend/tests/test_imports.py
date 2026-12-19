@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
@@ -12,13 +13,13 @@ from pesalens.store import DemoConflict
 
 
 @pytest.fixture
-def imports(tmp_path):
+def imports(tmp_path, storage_url):
     clients = tmp_path / "clients.json"
     create_credentials(clients)
     tokens = {
         item["client_id"]: item["token"] for item in json.loads(clients.read_text())["clients"]
     }
-    app = create_app(tmp_path / "demo.sqlite3", clients_path=clients)
+    app = create_app(tmp_path / "demo.sqlite3", clients_path=clients, database_url=storage_url)
     with TestClient(app, base_url="http://localhost") as client:
         yield client, app, tokens
 
@@ -86,6 +87,18 @@ def test_preview_is_non_ingesting_and_atomic_commit_deduplicates_then_matches_ba
     assert saved == committed.json()
     workflow = client.get("/api/case-management/DEMO0000006").json()
     assert workflow["status"] == "open"
+
+
+def test_concurrent_commit_replay_ingests_the_batch_once(imports):
+    client, app, tokens = imports
+    batch = preview(client, tokens, sample(client)).json()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: commit(client, tokens, batch), range(2)))
+    assert [response.status_code for response in responses] == [200, 200]
+    assert responses[0].json() == responses[1].json()
+    assert responses[0].json()["created"] == 1
+    assert len(app.state.store.case("DEMO0000006")["evidence"]) == 1
+    assert len(app.state.store.list_cases()) == 6
 
 
 def test_invalid_or_conflicting_rows_block_all_rows_and_commit_rechecks_current_data(imports):

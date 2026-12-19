@@ -189,7 +189,7 @@ def inspect_rows(store: Store, connection, body: PreviewRequest, client: Princip
 
 
 def current_run(connection):
-    return connection.execute("SELECT value FROM metadata WHERE key='run_id'").fetchone()[0]
+    return connection.execute("SELECT value FROM metadata WHERE key='run_id'").fetchone()["value"]
 
 
 def owned_batch(connection, batch_id: UUID, client: Principal):
@@ -209,7 +209,7 @@ def owned_batch(connection, batch_id: UUID, client: Principal):
 def preview(store: Store, body: PreviewRequest, client: Principal, key: str):
     client.require("evidence:write")
     with store.connection() as connection:
-        connection.execute("BEGIN IMMEDIATE")
+        connection.begin_write()
         run_id = current_run(connection)
         digest = hashlib.sha256(body.csv_text.encode("utf-8")).hexdigest()
         target = json.dumps([body.source, body.file_name, digest, run_id, scope_key(client)])
@@ -233,7 +233,8 @@ def preview(store: Store, body: PreviewRequest, client: Principal, key: str):
             "rows": rows,
         }
         connection.execute(
-            "INSERT INTO import_batches VALUES (?,?,?,?,?,?)",
+            "INSERT INTO import_batches(id,client_id,scope,run_id,csv_text,result) "
+            "VALUES (?,?,?,?,?,?)",
             (
                 result["id"],
                 client.client_id,
@@ -250,7 +251,7 @@ def preview(store: Store, body: PreviewRequest, client: Principal, key: str):
 
 def commit(store: Store, batch_id: UUID, body: CommitRequest, client: Principal, key: str):
     with store.connection() as connection:
-        connection.execute("BEGIN IMMEDIATE")
+        connection.begin_write()
         row, result = owned_batch(connection, batch_id, client)
         if str(body.run_id) != result["run_id"]:
             raise DemoConflict("The demo was reset. Preview a new batch.")
@@ -321,11 +322,11 @@ def import_principal(
 def list_imports(request: Request, client: Principal = Depends(import_principal)):
     client.require("evidence:write")
     with request.app.state.store.connection() as connection:
-        connection.execute("BEGIN")
+        connection.begin_read()
         run_id = current_run(connection)
         rows = connection.execute(
             "SELECT result FROM import_batches WHERE client_id=? AND scope=? AND run_id=? "
-            "ORDER BY rowid DESC LIMIT 20",
+            f"ORDER BY {connection.insertion_order} DESC LIMIT 20",
             (client.client_id, scope_key(client), run_id),
         ).fetchall()
     batches = [json.loads(row["result"]) for row in rows]
@@ -398,7 +399,7 @@ def preview_import(
 def get_import(batch_id: UUID, request: Request, client: Principal = Depends(import_principal)):
     def read():
         with request.app.state.store.connection() as connection:
-            connection.execute("BEGIN")
+            connection.begin_read()
             return owned_batch(connection, batch_id, client)[1]
 
     return execute(request, client, "get_import_batch", str(batch_id), read)

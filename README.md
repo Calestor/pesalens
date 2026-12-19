@@ -29,7 +29,7 @@ Local evaluation machine — bind only to 127.0.0.1
   Bank application prototype ── HTTP ─────────────────────────> /v1 APIs
 ```
 
-The backend is authoritative for permissions, account scope, evidence and findings. The model cannot widen its server-configured identity/scope. Matching uses rules, not inference. SQLite is the laptop-demo choice; no PostgreSQL migration exists and changing a database URL does not enable PostgreSQL.
+The backend is authoritative for permissions, account scope, evidence and findings. The model cannot widen its server-configured identity/scope. Matching uses rules, not inference. SQLite remains the default laptop-demo choice. An explicit `PESALENS_DATABASE_URL` selects PostgreSQL for a fresh persistent synthetic installation; see section 7. This does not copy or migrate the laptop's SQLite records.
 
 **Today:** five fictional incoming C2B seed cases, stored evidence, search, deterministic findings, escalation drafts, report snapshots, operational casework, an operations dashboard, preview-first synthetic CSV imports and optional read-only investigation chat. A matched record is **not settlement confirmation**; missing evidence is **not proof of missing money**. No real bank/M-PESA connection, payment initiation or ledger write is implemented or approved.
 
@@ -127,7 +127,7 @@ Open <http://127.0.0.1:4187/#imports> on your recipient's synthetic instance. Im
 1. Download the matching synthetic template: `/api/imports/templates/c2b.csv` or `/api/imports/templates/bank.csv`. Templates contain a header and one fictional example row, not empty files. Integration clients use the authenticated `/v1/imports/templates/{source}.csv` equivalent (`source` is `c2b` or `bank`).
 2. Prepare UTF-8 CSV, at most **32 KiB (32,768 bytes) and 100 data rows**, with no NUL characters. Use exactly the selected contract's field names: no extra, missing or duplicate columns. The file must have at least one data row. These are synthetic C2B and fictional bank-adapter contracts, **not an arbitrary bank export or real Safaricom integration**.
 3. Preview and review every row/error/duplicate. Preview persists the original CSV text, SHA-256 hash and batch result but **does not ingest evidence**. Invalid rows/conflicting payloads block the entire batch; correct the file and preview again.
-4. Commit only after explicit human review. Commit revalidates the original file against current evidence in **one SQLite transaction**. Identical source-ID/payload replays within the file or already stored are skipped; a different payload for an existing/repeated source identifier blocks **all** rows. No partial import is performed. Committed evidence is reconciled, but no external payment or financial posting is executed.
+4. Commit only after explicit human review. Commit revalidates the original file against current evidence in **one database transaction**. Identical source-ID/payload replays within the file or already stored are skipped; a different payload for an existing/repeated source identifier blocks **all** rows. No partial import is performed. Committed evidence is reconciled, but no external payment or financial posting is executed.
 5. Reopen persisted batch history after a page refresh. `GET /v1/imports` returns metadata/limits plus the 20 most recent batches for the current client, exact permission/account scope and current run. Detail/commit access is also owner-, exact-scope- and run-protected.
 
 Exact CSV header sets (the supplied templates give the canonical order):
@@ -243,12 +243,31 @@ Restart the recipient backend after approved configuration changes. Do not paste
 | Setting/artifact | Default and handling |
 | --- | --- |
 | `PESALENS_DB` | SQLite file at source-root `data/demo.sqlite3`. Backend creates its parent directory. Not a database URL. |
+| `PESALENS_DATABASE_URL` | Optional private PostgreSQL URL. When configured it takes precedence over `PESALENS_DB`; invalid configuration or database failure is explicit, with no SQLite fallback. Never put it in Git, browser code, chat or logs. |
 | `PESALENS_CLIENTS_FILE` | Source-root `data/integration-clients.json`. Loaded on backend startup; must be owner-only (0600). Missing file leaves versioned integration auth unavailable until credentials are generated and the backend restarted. |
 | `PESALENS_MODEL_CONFIG` | Source-root `data/model-config.json`. Missing file disables the model; existing configuration must be 0600. A configured `api_key_file` must also be a small owner-only file; otherwise `api_key_env` names the backend-inherited environment variable. |
 | `PESALENS_API_URL` | MCP/chat's backend origin; default `http://127.0.0.1:4187`. Set it too when running an isolated backend on another port. |
 | Built output | `frontend/dist` and `mcp/dist`; regenerate after source updates. |
 
 Use **absolute paths** for overrides and `api_key_file`. Overrides are plain filesystem paths, relative to the launching process's current working directory, not automatically source-root-relative; Make starts the backend inside `backend/`, and an external MCP host may start elsewhere. Do not use a quoted `~` expecting automatic expansion. Defaults, unlike overrides, are resolved from source locations. Owner-only files do not replace machine/disk access controls.
+
+### Optional PostgreSQL storage for a fresh synthetic installation
+
+The locked Psycopg driver is included in `make setup`. Configure `PESALENS_DATABASE_URL` through the backend's private secret environment. To evaluate locally without putting the URL in shell history, use an interactive **Bash** terminal:
+
+```sh
+printf 'Private PostgreSQL URL: '
+read -r -s PESALENS_DATABASE_URL
+printf '\n'
+export PESALENS_DATABASE_URL
+make serve
+```
+
+For the planned Supabase Free database, use its **session pooler** connection string (port 5432), or a reachable direct PostgreSQL connection, with `sslmode=require` for remote access. Transaction pooling has not been validated; do not use it for this release. The backend database role must be able to create and own the private `pesalens` schema and its tables. Do not expose that schema through Supabase's Data API or share the database-owner credential with the frontend. Tables have row-level security enabled without public policies; application authorization remains enforced by the backend.
+
+First startup creates schema version 1 and seeds five fictional cases. Subsequent startup preserves the run, evidence, casework, imports, reports and saved chats. Money uses `BIGINT` minor units, and imports/chat have explicit insertion order. Write transactions take a database-wide advisory lock, preserving SQLite's single-writer demo behavior across processes; read snapshots use repeatable-read isolation. This is correctness for a small POC, not a scaling claim. Connections, statements and lock waits are bounded to ten seconds. An unrecognized schema version fails rather than guessing an upgrade.
+
+**No SQLite-to-PostgreSQL data transfer, hosted deployment, general migration framework or PostgreSQL backup/restore rehearsal is included.** Use approved PostgreSQL backup tooling and verify recovery separately; the SQLite file-copy instructions below do not apply to PostgreSQL. Render Free with Supabase Free remains the chosen hosting target, not a deployed service. Render can sleep/cold-start; Supabase Free has quota/inactivity limits. Authentication for every public route, safe presenter controls, deployment packaging and dependency advisory fixes remain required before public hosting. Keep the application bound to localhost until those gates are met, and keep AI disabled.
 
 **Stop:** Ctrl-C in the foreground server Terminal and wait for shutdown. **Restart:** rerun `make serve` with the same environment. Avoid multiple workers/instances sharing one demo database: concurrency/production scaling has not been accepted. Do not kill unrelated processes if port 4187 is busy.
 
@@ -276,6 +295,15 @@ The opt-in helper adds `case-manager` without rotating existing tokens or changi
 ## 8. Validation and safe browser-test isolation
 
 `make check` builds MCP, runs backend pytest, Ruff lint/format checks, frontend lint/build and Node MCP/model tests. It does **not** run Playwright. Tests must use isolated synthetic instances with no live reset or inference; passing them is not clean-machine installation validation or bank acceptance. Backend tests isolate model configuration; model tests use fixtures, not external inference.
+
+The backend suite also runs against real PostgreSQL when `PESALENS_TEST_POSTGRES_URL` is privately set to a **disposable local database**:
+
+```sh
+cd backend
+../.venv/bin/python -m pytest -q
+```
+
+Those fixtures **reset the PostgreSQL demo data before each storage test**. They reject remote database URLs; never supply the presenter or hosted database. Without that variable, tests use isolated SQLite files and skip the two PostgreSQL-only checks. Validation used disposable PostgreSQL 16.2 on this laptop, including existing scope/import/chat regressions, concurrent ingestion/report replay, large money, consistent snapshots and schema-version rejection. This is not a Supabase connection or independent-machine certification.
 
 **Browser tests reset/mutate their target.** `frontend/playwright.config.ts` defaults to the live port 4187, uses installed Google Chrome and does not start a server. Never run `npm run test:e2e` unqualified against the presenter.
 

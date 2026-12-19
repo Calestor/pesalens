@@ -30,9 +30,13 @@ def create_app(
     database_path: Optional[Path] = None,
     static_path: Optional[Path] = None,
     clients_path: Optional[Path] = None,
+    database_url: Optional[str] = None,
 ) -> FastAPI:
     store = Store(
-        database_path or Path(os.environ.get("PESALENS_DB", str(ROOT / "data" / "demo.sqlite3")))
+        database_path or Path(os.environ.get("PESALENS_DB", str(ROOT / "data" / "demo.sqlite3"))),
+        database_url
+        if database_url is not None
+        else (None if database_path is not None else os.environ.get("PESALENS_DATABASE_URL")),
     )
 
     @asynccontextmanager

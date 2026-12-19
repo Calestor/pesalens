@@ -17,8 +17,8 @@ from pesalens.store import DemoConflict, Store, load_fixture
 
 
 @pytest.fixture
-def store(tmp_path):
-    instance = Store(tmp_path / "demo.sqlite3")
+def store(tmp_path, storage_url):
+    instance = Store(tmp_path / "demo.sqlite3", database_url=storage_url)
     instance.initialize()
     return instance
 
@@ -56,7 +56,7 @@ def test_delayed_bank_json_reconciles_once_and_survives_restart(store):
     )
     assert store.simulate_bank_update() is False
     assert store.case("DEMO0000001")["history"] == detail["history"]
-    restarted = Store(store.path)
+    restarted = Store(store.path, database_url=store.database_url)
     restarted.initialize()
     assert restarted.case("DEMO0000001") == detail
 

@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 
 import pytest
@@ -16,12 +17,12 @@ from pesalens.store import load_fixture
 
 
 @pytest.fixture
-def api(tmp_path):
+def api(tmp_path, storage_url):
     path = tmp_path / "clients.json"
     create_credentials(path)
     config = json.loads(path.read_text())
     tokens = {item["client_id"]: item["token"] for item in config["clients"]}
-    app = create_app(tmp_path / "demo.sqlite3", clients_path=path)
+    app = create_app(tmp_path / "demo.sqlite3", clients_path=path, database_url=storage_url)
     with TestClient(app, base_url="http://localhost") as client:
         yield client, tokens, app.state.store
 
@@ -102,6 +103,33 @@ def test_case_workflow_assignment_resolution_notes_replay_and_reopening(api):
     assert len(recorded.json()["notes"]) == 1
     assert len(recorded.json()["history"]) == 4
     assert "Client case-manager" in recorded.json()["history"][0]["description"]
+
+
+def test_concurrent_workflow_updates_preserve_optimistic_versioning(api):
+    client, tokens, store = api
+    path = "/v1/cases/DEMO0000003/workflow"
+    current = client.get(path, headers=headers(tokens, "case-manager")).json()
+    body = {
+        "run_id": current["run_id"],
+        "expected_version": current["version"],
+        "status": "in_progress",
+        "assignee": "DEMO-OPS-001",
+    }
+
+    def update(index):
+        return client.post(
+            path,
+            headers=headers(tokens, "case-manager", f"concurrent-workflow-{index}"),
+            json=body,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(update, range(2)))
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    saved = client.get(path, headers=headers(tokens, "case-manager")).json()
+    assert saved["version"] == 2
+    assert len(saved["history"]) == 1
+    assert store.case("DEMO0000003")["finding"]["state"] == "exception"
 
 
 def test_case_management_permissions_related_account_scope_and_browser_boundary(api):
@@ -479,8 +507,34 @@ def test_maximum_year_evidence_ingestion_reconciles_without_overflow(api):
 
 def test_dashboard_reads_current_findings_and_workflow_without_mutating_records(api):
     client, tokens, store = api
-    with store.connection() as connection:
-        before = list(connection.iterdump())
+    tables = (
+        "metadata",
+        "evidence",
+        "payments",
+        "postings",
+        "cases",
+        "history",
+        "integration_audit",
+        "reports",
+        "idempotent_responses",
+        "chat_turns",
+        "case_workflows",
+        "case_notes",
+        "import_batches",
+    )
+
+    def records():
+        with store.connection() as connection:
+            connection.begin_read()
+            return {
+                table: sorted(
+                    json.dumps(dict(row), sort_keys=True)
+                    for row in connection.execute(f"SELECT * FROM {table}")
+                )
+                for table in tables
+            }
+
+    before = records()
     response = client.get("/api/dashboard")
     assert response.status_code == 200
     initial = response.json()
@@ -491,8 +545,7 @@ def test_dashboard_reads_current_findings_and_workflow_without_mutating_records(
     assert initial["unresolved"][0]["receipt"] == "DEMO0000001"
     assert initial["unresolved"][0]["age_seconds"] == 600
     assert initial["reference_at"] == load_fixture("scenarios.json")["as_of"]
-    with store.connection() as connection:
-        assert list(connection.iterdump()) == before
+    assert records() == before
     workflow = client.get("/api/case-management/DEMO0000003").json()
     assert (
         client.post(

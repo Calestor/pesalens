@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from .access import AccessError, Principal
 from .contracts import BankPosting, C2BConfirmation, minor_units
+from .database import PostgreSQLConnection, SQLiteConnection, connect_postgres
 from .integration_contracts import DEMO_ASSIGNEES, CaseNoteRequest, WorkflowUpdate
 from .rules import RULE_VERSION, reconcile
 
@@ -33,12 +34,21 @@ def money(amount: int) -> str:
 
 
 class Store:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, database_url: Optional[str] = None):
         self.path = path
+        self.database_url = database_url
+        if database_url is not None and not database_url.startswith(
+            ("postgresql://", "postgres://")
+        ):
+            raise ValueError("PESALENS_DATABASE_URL must be a PostgreSQL connection URL.")
 
     @contextmanager
     def connection(self):
-        connection = sqlite3.connect(self.path, timeout=10)
+        if self.database_url:
+            with connect_postgres(self.database_url) as connection:
+                yield PostgreSQLConnection(connection)
+            return
+        connection = sqlite3.connect(self.path, timeout=10, factory=SQLiteConnection)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         try:
@@ -48,6 +58,11 @@ class Store:
             connection.close()
 
     def initialize(self):
+        if self.database_url:
+            with self.connection() as connection:
+                connection.initialize()
+                self._initialize_records(connection)
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connection() as connection:
             connection.executescript("""
@@ -148,14 +163,18 @@ class Store:
                     result TEXT NOT NULL
                 );
             """)
-            connection.execute("BEGIN IMMEDIATE")
-            if not connection.execute("SELECT 1 FROM metadata WHERE key='run_id'").fetchone():
-                self._seed(connection)
-            connection.execute(
-                "INSERT OR IGNORE INTO case_workflows "
-                "SELECT receipt,'open',NULL,NULL,1,? FROM payments",
-                (datetime.now(timezone.utc).isoformat(),),
-            )
+            connection.begin_write()
+            self._initialize_records(connection)
+
+    def _initialize_records(self, connection):
+        if not connection.execute("SELECT 1 FROM metadata WHERE key='run_id'").fetchone():
+            self._seed(connection)
+        connection.execute(
+            "INSERT INTO case_workflows "
+            "SELECT receipt,'open',NULL,NULL,1,? FROM payments WHERE TRUE "
+            "ON CONFLICT(receipt) DO NOTHING",
+            (datetime.now(timezone.utc).isoformat(),),
+        )
 
     def _history(self, connection, receipt: str, kind: str, description: str):
         connection.execute(
@@ -173,7 +192,7 @@ class Store:
             if existing["sha256"] != digest:
                 raise DemoConflict("An existing source identifier has a conflicting payload.")
             return existing["id"], False
-        cursor = connection.execute(
+        evidence_id = connection.insert_id(
             "INSERT INTO evidence(event_key,source,payload,sha256,recorded_at,received_at) "
             "VALUES (?,?,?,?,?,?)",
             (
@@ -185,7 +204,7 @@ class Store:
                 datetime.now(timezone.utc).isoformat(),
             ),
         )
-        return cursor.lastrowid, True
+        return evidence_id, True
 
     def _c2b(self, connection, payload: dict) -> bool:
         message = C2BConfirmation.model_validate(payload)
@@ -292,7 +311,7 @@ class Store:
 
     def reset(self):
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             for table in (
                 "import_batches",
                 "case_notes",
@@ -313,14 +332,14 @@ class Store:
 
     def simulate_bank_update(self) -> bool:
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             created = self._bank(connection, load_fixture("scenarios.json")["delayed_bank_posting"])
             self._reconcile(connection)
             return created
 
     def ingest_c2b(self, payload: dict, client: Optional[Principal] = None) -> bool:
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             if client:
                 client.require("evidence:write")
                 message = C2BConfirmation.model_validate(payload)
@@ -334,7 +353,7 @@ class Store:
 
     def ingest_bank(self, payload: dict, client: Principal) -> bool:
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             client.require("evidence:write")
             message = BankPosting.model_validate(payload)
             client.require_account(message.account_reference)
@@ -373,8 +392,11 @@ class Store:
 
     def dashboard(self) -> dict:
         with self.connection() as connection:
-            connection.execute("BEGIN")
-            metadata = dict(connection.execute("SELECT key,value FROM metadata").fetchall())
+            connection.begin_read()
+            metadata = {
+                row["key"]: row["value"]
+                for row in connection.execute("SELECT key,value FROM metadata")
+            }
             cases = self._list_cases(connection)
             workflows = {
                 row["receipt"]: dict(row)
@@ -447,8 +469,11 @@ class Store:
 
     def snapshot(self) -> dict:
         with self.connection() as connection:
-            connection.execute("BEGIN")
-            metadata = dict(connection.execute("SELECT key,value FROM metadata").fetchall())
+            connection.begin_read()
+            metadata = {
+                row["key"]: row["value"]
+                for row in connection.execute("SELECT key,value FROM metadata")
+            }
             simulated = bool(
                 connection.execute(
                     "SELECT 1 FROM postings WHERE entry_id='DEMO-POST-001'"
@@ -472,7 +497,7 @@ class Store:
 
     def case(self, receipt: str) -> dict:
         with self.connection() as connection:
-            connection.execute("BEGIN")
+            connection.begin_read()
             cases = [case for case in self._list_cases(connection) if case["receipt"] == receipt]
             if not cases:
                 raise CaseNotFound(receipt)
@@ -508,7 +533,7 @@ class Store:
         self, receipt: str, client: Optional[Principal] = None, request_key: Optional[str] = None
     ) -> dict:
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             row = connection.execute(
                 "SELECT payments.*,cases.finding FROM payments JOIN cases USING(receipt) "
                 "WHERE receipt=?",
@@ -591,7 +616,7 @@ class Store:
             "mode": "synthetic-demo",
             "run_id": connection.execute(
                 "SELECT value FROM metadata WHERE key='run_id'"
-            ).fetchone()[0],
+            ).fetchone()["value"],
             "can_manage": "cases:manage" in client.permissions,
             "demo_assignees": DEMO_ASSIGNEES,
             "notes": [
@@ -612,7 +637,7 @@ class Store:
 
     def case_workflow(self, receipt: str, client: Principal):
         with self.connection() as connection:
-            connection.execute("BEGIN")
+            connection.begin_read()
             self._authorize_workflow(connection, receipt, client)
             return self._workflow(connection, receipt, client)
 
@@ -624,7 +649,7 @@ class Store:
         body: Union[WorkflowUpdate, CaseNoteRequest],
     ):
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             self._authorize_workflow(connection, receipt, client, write=True)
             current = self._workflow(connection, receipt, client)
             if str(body.run_id) != current["run_id"]:
@@ -670,13 +695,11 @@ class Store:
                     "Accounting finding unchanged."
                 )
             else:
-                cursor = connection.execute(
+                note_id = connection.insert_id(
                     "INSERT INTO case_notes(receipt,actor,note,at) VALUES (?,?,?,?)",
                     (receipt, client.client_id, body.note, now),
                 )
-                description = (
-                    f"Client {client.client_id} added operational note #{cursor.lastrowid}."
-                )
+                description = f"Client {client.client_id} added operational note #{note_id}."
             self._history(connection, receipt, "case_management", description)
             result = self._workflow(connection, receipt, client)
             self._save_response(connection, client, operation, request_key, target, result)
@@ -685,6 +708,7 @@ class Store:
 
     def record_access(self, client: Principal, action: str, target: str, outcome: str):
         with self.connection() as connection:
+            connection.begin_write()
             self._audit(connection, client, action, target, outcome)
 
     def _check_posting_accounts(self, connection, receipt: str, client: Principal):
@@ -721,12 +745,15 @@ class Store:
     def create_report(self, client: Principal, request_key: str) -> dict:
         client.require("reports:create")
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             cached = self._cached(connection, client, "report", request_key, "exceptions")
             if cached:
                 self._check_report_accounts(cached, client)
                 return cached
-            metadata = dict(connection.execute("SELECT key,value FROM metadata").fetchall())
+            metadata = {
+                row["key"]: row["value"]
+                for row in connection.execute("SELECT key,value FROM metadata")
+            }
             rows = []
             cutoff = None
             for case in self._list_cases(connection):
@@ -792,7 +819,7 @@ class Store:
     def get_report(self, report_id: str, client: Principal) -> dict:
         client.require("reports:read")
         with self.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             row = connection.execute(
                 "SELECT client_id,payload FROM reports WHERE id=?", (report_id,)
             ).fetchone()

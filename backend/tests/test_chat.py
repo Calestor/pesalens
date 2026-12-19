@@ -10,11 +10,11 @@ from pesalens.main import create_app
 
 
 @pytest.fixture
-def chat(tmp_path, monkeypatch):
+def chat(tmp_path, monkeypatch, storage_url):
     path = tmp_path / "clients.json"
     create_credentials(path)
     tokens = {item["client_id"]: item["token"] for item in json.loads(path.read_text())["clients"]}
-    app = create_app(tmp_path / "demo.sqlite3", clients_path=path)
+    app = create_app(tmp_path / "demo.sqlite3", clients_path=path, database_url=storage_url)
     with TestClient(app, base_url="http://localhost") as client:
         calls = []
 
@@ -204,7 +204,11 @@ def test_saved_history_restores_complete_answers_and_incomplete_attempts_without
     assert conversations[0]["turns"][1]["answer"] is None
     assert "No request was retried" in conversations[0]["turns"][1]["error"]
     assert client.get("/v1/chat/history", headers=auth(tokens)).json() == history.json()
-    restarted = create_app(app.state.store.path, clients_path=app.state.integration_clients.path)
+    restarted = create_app(
+        app.state.store.path,
+        clients_path=app.state.integration_clients.path,
+        database_url=app.state.store.database_url,
+    )
     with TestClient(restarted, base_url="http://localhost") as reopened:
         assert reopened.get("/api/chat/history").json() == history.json()
     assert len(calls) == 3

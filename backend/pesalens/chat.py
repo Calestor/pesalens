@@ -157,12 +157,13 @@ class ChatService:
         client.require("cases:read")
         scope = json.dumps([sorted(client.permissions), sorted(client.accounts)])
         with self.store.connection() as connection:
+            connection.begin_read()
             run_id = connection.execute("SELECT value FROM metadata WHERE key='run_id'").fetchone()[
-                0
+                "value"
             ]
             rows = connection.execute(
                 "SELECT * FROM chat_turns WHERE client_id=? AND scope=? AND run_id=? "
-                "ORDER BY rowid DESC",
+                f"ORDER BY {connection.insertion_order} DESC",
                 (client.client_id, scope, run_id),
             ).fetchall()
         conversations = {}
@@ -190,9 +191,9 @@ class ChatService:
     def prepare(self, body: ChatRequest, client: Principal):
         scope = json.dumps([sorted(client.permissions), sorted(client.accounts)])
         with self.store.connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.begin_write()
             run_id = connection.execute("SELECT value FROM metadata WHERE key='run_id'").fetchone()[
-                0
+                "value"
             ]
             prior = connection.execute(
                 "SELECT * FROM chat_turns WHERE request_id=?", (str(body.request_id),)
@@ -212,7 +213,8 @@ class ChatService:
                     )
                 return run_id, [], json.loads(prior["response"])
             rows = connection.execute(
-                "SELECT * FROM chat_turns WHERE conversation_id=? ORDER BY rowid",
+                "SELECT * FROM chat_turns WHERE conversation_id=? "
+                f"ORDER BY {connection.insertion_order}",
                 (str(body.conversation_id),),
             ).fetchall()
             if any(row["client_id"] != client.client_id or row["scope"] != scope for row in rows):
@@ -221,7 +223,10 @@ class ChatService:
                     "chat_owner_denied",
                     "This conversation belongs to another client or authorization scope.",
                 )
-            if connection.execute("SELECT count(*) FROM chat_turns").fetchone()[0] >= 10:
+            if (
+                connection.execute("SELECT count(*) AS total FROM chat_turns").fetchone()["total"]
+                >= 10
+            ):
                 raise AccessError(
                     429,
                     "chat_run_limit",
@@ -238,7 +243,8 @@ class ChatService:
                         ]
                     )
             connection.execute(
-                "INSERT INTO chat_turns VALUES (?,?,?,?,NULL,?,?)",
+                "INSERT INTO chat_turns(request_id,conversation_id,client_id,message,"
+                "response,run_id,scope) VALUES (?,?,?,?,NULL,?,?)",
                 (
                     str(body.request_id),
                     str(body.conversation_id),
@@ -252,6 +258,7 @@ class ChatService:
 
     def finish(self, body: ChatRequest, run_id: str, response: dict):
         with self.store.connection() as connection:
+            connection.begin_write()
             cursor = connection.execute(
                 "UPDATE chat_turns SET response=? WHERE request_id=? AND run_id=?",
                 (json.dumps(response), str(body.request_id), run_id),
