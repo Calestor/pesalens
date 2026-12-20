@@ -1,8 +1,16 @@
-export async function request<T>(path: string, method = 'GET', signal?: AbortSignal): Promise<T> {
+export async function request<T>(
+  path: string,
+  method = 'GET',
+  signal?: AbortSignal,
+  extraHeaders: Record<string, string> = {},
+): Promise<T> {
   const response = await fetch(path, {
     method,
     signal,
-    headers: method === 'POST' ? { 'X-PesaLens-Demo': 'synthetic-only' } : {},
+    headers: {
+      ...(method === 'POST' ? { 'X-PesaLens-Demo': 'synthetic-only' } : {}),
+      ...extraHeaders,
+    },
   });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status}): ${await response.text()}`);

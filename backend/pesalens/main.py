@@ -15,6 +15,7 @@ from .access import AccessError, ClientRegistry, credentials_path
 from .case_workflow import router as workflow_router
 from .chat import ChatService
 from .chat import router as chat_router
+from .hosting import HostedAccess
 from .imports import router as imports_router
 from .integration_api import IntegrationBodyLimit
 from .integration_api import router as integration_router
@@ -32,11 +33,17 @@ def create_app(
     clients_path: Optional[Path] = None,
     database_url: Optional[str] = None,
 ) -> FastAPI:
-    store = Store(
-        database_path or Path(os.environ.get("PESALENS_DB", str(ROOT / "data" / "demo.sqlite3"))),
+    hosted_access = HostedAccess.from_environment()
+    configured_database_url = (
         database_url
         if database_url is not None
-        else (None if database_path is not None else os.environ.get("PESALENS_DATABASE_URL")),
+        else (None if database_path is not None else os.environ.get("PESALENS_DATABASE_URL"))
+    )
+    if os.environ.get("RENDER") == "true" and not configured_database_url:
+        raise ValueError("Render hosting requires PESALENS_DATABASE_URL; SQLite is not persistent.")
+    store = Store(
+        database_path or Path(os.environ.get("PESALENS_DB", str(ROOT / "data" / "demo.sqlite3"))),
+        configured_database_url,
     )
 
     @asynccontextmanager
@@ -54,12 +61,19 @@ def create_app(
         swagger_ui_parameters={"persistAuthorization": False},
     )
     app.state.store = store
+    app.state.hosted_access = hosted_access
     app.state.integration_service = IntegrationService(store)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosted_access.allowed_hosts))
     app.add_middleware(IntegrationBodyLimit)
 
     @app.middleware("http")
     async def demo_boundary(request: Request, call_next):
+        response = hosted_access.authorize_viewer(request)
+        if response is not None:
+            return hosted_access.secure(response)
+        response = hosted_access.authorize_presenter(request)
+        if response is not None:
+            return hosted_access.secure(response)
         if request.url.path.startswith("/api/") and request.method not in (
             "GET",
             "HEAD",
@@ -67,15 +81,14 @@ def create_app(
         ):
             if request.headers.get("x-pesalens-demo") != "synthetic-only":
                 logger.warning("Rejected demo mutation without the synthetic-only request header")
-                return JSONResponse(
-                    {"detail": "Demo actions require the synthetic-only request header."},
-                    status_code=403,
+                return hosted_access.secure(
+                    JSONResponse(
+                        {"detail": "Demo actions require the synthetic-only request header."},
+                        status_code=403,
+                    )
                 )
         response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        return response
+        return hosted_access.secure(response)
 
     @app.exception_handler(CaseNotFound)
     async def case_not_found(request: Request, error: CaseNotFound):
@@ -107,7 +120,10 @@ def create_app(
 
     @app.get("/api/demo")
     def metadata():
-        return store.metadata()
+        return {
+            **store.metadata(),
+            "presenter_secret_required": hosted_access.enabled,
+        }
 
     @app.get("/api/integrations")
     def integration_readiness(request: Request):
@@ -119,7 +135,9 @@ def create_app(
 
     @app.get("/api/workspace")
     def workspace():
-        return store.snapshot()
+        snapshot = store.snapshot()
+        snapshot["metadata"]["presenter_secret_required"] = hosted_access.enabled
+        return snapshot
 
     @app.get("/api/dashboard")
     def dashboard():

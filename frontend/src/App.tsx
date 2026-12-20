@@ -210,6 +210,20 @@ export function App() {
     }
   }
 
+  async function presenterAction(path: string) {
+    let secret = '';
+    if (metadata?.presenter_secret_required) {
+      secret = window.prompt('Enter the separate presenter secret for this hosted action:') ?? '';
+      if (!secret) throw new Error('Presenter action cancelled.');
+    }
+    return request<{ detail: string }>(
+      path,
+      'POST',
+      undefined,
+      secret ? { 'X-PesaLens-Presenter': secret } : {},
+    );
+  }
+
   async function downloadReport() {
     await act(async () => {
       const response = await fetch('/api/reports/exceptions.csv');
@@ -283,14 +297,14 @@ export function App() {
               <button className="button primary"
                 disabled={busy || !metadata || metadata.bank_update_released}
                 onClick={() => void act(async () => {
-                  const result = await request<{ detail: string }>('/api/demo/bank-update', 'POST');
+                  const result = await presenterAction('/api/demo/bank-update');
                   setDraft('');
                   return result.detail;
                 })}>{metadata?.bank_update_released ? 'Simulated bank update received' : 'Simulate bank update'}</button>
               <button className="button danger" disabled={busy || !metadata} onClick={() => {
                 if (window.confirm('Reset all fictional records, case history and drafts for this local demo?')) {
                   void act(async () => {
-                    const result = await request<{ detail: string }>('/api/demo/reset', 'POST');
+                    const result = await presenterAction('/api/demo/reset');
                     setChatGeneration(value => value + 1);
                     setSelected('DEMO0000001'); setQuery(''); setFilter('all'); setDraft('');
                     return result.detail;

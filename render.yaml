@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pesalens-poc
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PESALENS_DATABASE_URL
+        sync: false
+      - key: PESALENS_VIEWER_USERNAME
+        sync: false
+      - key: PESALENS_VIEWER_PASSWORD
+        sync: false
+      - key: PESALENS_PRESENTER_SECRET
+        sync: false
+      - key: PESALENS_MODEL_CONFIG
+        value: /tmp/pesalens-model-disabled.json
+      - key: PESALENS_API_URL
+        value: http://127.0.0.1:10000

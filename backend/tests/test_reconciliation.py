@@ -1,3 +1,4 @@
+import base64
 import csv
 import io
 from concurrent.futures import ThreadPoolExecutor
@@ -256,6 +257,61 @@ def test_api_actions_reports_and_explicit_failures(tmp_path):
         assert len(examples["examples"]) == 4
         assert "reference JSON" in examples["supported_ingestion"]
         assert client.post("/api/payments", headers=headers).status_code == 404
+
+
+def test_hosted_browser_auth_and_separate_presenter_secret(tmp_path, monkeypatch):
+    monkeypatch.setenv("PESALENS_VIEWER_USERNAME", "poc-viewer")
+    monkeypatch.setenv("PESALENS_VIEWER_PASSWORD", "viewer-password-with-24-characters")
+    monkeypatch.setenv("PESALENS_PRESENTER_SECRET", "different-presenter-secret-24")
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "pesalens-demo.onrender.com")
+    app = create_app(tmp_path / "hosted.sqlite3")
+    viewer = base64.b64encode(b"poc-viewer:viewer-password-with-24-characters").decode()
+    viewer_headers = {
+        "Authorization": f"Basic {viewer}",
+        "X-PesaLens-Demo": "synthetic-only",
+    }
+    with TestClient(app, base_url="https://pesalens-demo.onrender.com") as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        assert health.headers["strict-transport-security"] == "max-age=31536000"
+        denied = client.get("/")
+        assert denied.status_code == 401
+        assert denied.headers["www-authenticate"].startswith('Basic realm="PesaLens POC"')
+        assert client.get("/api/workspace").status_code == 401
+        malformed = client.get("/api/workspace", headers={"Authorization": "Basic invalid"})
+        assert malformed.status_code == 401
+        workspace = client.get("/api/workspace", headers=viewer_headers)
+        assert workspace.status_code == 200
+        assert workspace.json()["metadata"]["presenter_secret_required"] is True
+        assert workspace.headers["x-frame-options"] == "DENY"
+        integration = client.get("/v1/capabilities")
+        assert integration.status_code == 401
+        assert integration.headers["www-authenticate"] == "Bearer"
+        assert client.post("/api/demo/reset", headers=viewer_headers).status_code == 403
+        wrong = {**viewer_headers, "X-PesaLens-Presenter": "wrong-presenter-secret"}
+        assert client.post("/api/demo/reset", headers=wrong).status_code == 403
+        allowed = {
+            **viewer_headers,
+            "X-PesaLens-Presenter": "different-presenter-secret-24",
+        }
+        assert client.post("/api/demo/reset", headers=allowed).status_code == 200
+
+
+def test_hosted_access_configuration_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setenv("PESALENS_VIEWER_PASSWORD", "viewer-password-with-24-characters")
+    with pytest.raises(ValueError, match="Hosted access requires"):
+        create_app(tmp_path / "invalid-hosted.sqlite3")
+
+
+def test_render_configuration_refuses_public_or_ephemeral_startup(tmp_path, monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    with pytest.raises(ValueError, match="private viewer and presenter"):
+        create_app(tmp_path / "must-not-start.sqlite3")
+    monkeypatch.setenv("PESALENS_VIEWER_USERNAME", "poc-viewer")
+    monkeypatch.setenv("PESALENS_VIEWER_PASSWORD", "viewer-password-with-24-characters")
+    monkeypatch.setenv("PESALENS_PRESENTER_SECRET", "different-presenter-secret-24")
+    with pytest.raises(ValueError, match="PESALENS_DATABASE_URL"):
+        create_app(tmp_path / "must-not-start.sqlite3")
 
 
 def test_finding_is_a_serializable_explanation_not_an_ai_result(store):

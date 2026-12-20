@@ -46,6 +46,7 @@ export interface DemoMetadata {
   as_of: string;
   counts: Record<CaseState, number>;
   bank_update_released: boolean;
+  presenter_secret_required?: boolean;
   rule_version: string;
   ai_enabled: boolean;
   source_notice: string;
